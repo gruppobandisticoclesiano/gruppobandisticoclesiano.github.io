@@ -216,9 +216,18 @@
 }
 
 /* Table Cell Styles */
+.entity-details {
+    display: block;
+}
+
 .entity-name {
+    display: block;
     font-weight: 600;
     color: var(--color-text);
+}
+
+.entity-cf {
+    display: block;
 }
 
 .amount {
@@ -368,6 +377,10 @@
         margin-right: 1rem;
         flex-shrink: 0;
         max-width: 40%;
+    }
+
+    .data-table:not(.data-table-simple) .entity-details {
+        text-align: right;
     }
     
     .data-table:not(.data-table-simple) tfoot {

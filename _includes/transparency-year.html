@@ -56,9 +56,11 @@
                         <tbody>
                             {% for entry in year.entries %}
                                 <tr>
-                                     <td data-label="Soggetto beneficiario">
-                                        <span class="entity-name">{{ entry.beneficiary }}</br></span>
-                                           <span>CF: {{ entry.beneficiaryCF }}</span>
+                                    <td data-label="Soggetto beneficiario">
+                                        <span class="entity-details">
+                                            <span class="entity-name">{{ entry.beneficiary }}</span>
+                                            <span class="entity-cf">CF: {{ entry.beneficiaryCF }}</span>
+                                        </span>
                                     </td>
                                     <td data-label="Soggetto erogante">
                                         <span class="entity-name">{{ entry.entity }}</span>
