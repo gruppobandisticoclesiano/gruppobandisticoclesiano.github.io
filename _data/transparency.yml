@@ -1,9 +1,37 @@
 years:
+  - year: 2025
+    title: "Contributi anno sociale 2025"
+    type: contributions
+    entries:
+      - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
+        amount: "Non quantificabile"
+        amount_class: "amount-special"
+        date: "01/01/2025"
+        reason: "Concessione gratuita di occupazione ed utilizzo di sala prove, situata in via Doss di Pez 22, come da convenzione con Comune di Cles approvata con Delibera di giunta n. 349 di data 30/12/2024"
+      - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
+        amount: "€ 2.500,00"
+        date: "27/03/2025"
+        reason: "Contributo ordinario anno 2024 come da convenzione con Comune di Cles approvata con Delibera di giunta n. 167 di data 24/06/2024"
+      - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
+        amount: "€ 2.500,00"
+        date: "27/10/2025"
+        reason: "Acconto contributo ordinario anno 2025 come da convenzione con Comune di Cles approvata con Delibera di giunta n. 349 di data 30/12/2024"
+    total:
+      label: "Totale contributi monetari 2025"
+      amount: "€ 5.000,00"
   - year: 2024
     title: "Contributi anno sociale 2024"
     type: contributions
     entries:
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "Non quantificabile"
         amount_class: "amount-special"
         date: "01/07/2024"
@@ -14,6 +42,8 @@ years:
     type: contributions
     entries:
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "Non quantificabile"
         amount_class: "amount-special"
         date: "27/04/2023"
@@ -24,23 +54,33 @@ years:
     type: contributions
     entries:
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "Non quantificabile"
         amount_class: "amount-special"
         date: "01/01/2022"
         reason: "Concessione gratuita di occupazione ed utilizzo di sala prove, situata in via Doss di Pez 22, come da accordi di convenzione stipulata il 01/01/19"
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "€ 2.500,00"
         date: "21/01/2022"
         reason: "Saldo contributo ordinario anno 2021 come da convenzione con Comune di Cles stipulata il 01/01/19"
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "€ 1.999,40"
         date: "17/03/2022"
-        reason: "Rimborso progetto \"Piano giovani di zona\" - Call anno 2021"
+        reason: 'Rimborso progetto "Piano giovani di zona" - Call anno 2021'
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "€ 2.500,00"
         date: "21/09/2022"
         reason: "Acconto contributo ordinario anno 2022 come da convenzione con Comune di Cles stipulata il 01/01/19"
       - entity: "Comune di Cles"
+        beneficiary: "Gruppo Bandistico Clesiano"
+        beneficiaryCF: "01834560227"
         amount: "€ 2.500,00"
         date: "22/12/2022"
         reason: "Saldo contributo ordinario anno 2022 come da convenzione con Comune di Cles stipulata il 01/01/19"
