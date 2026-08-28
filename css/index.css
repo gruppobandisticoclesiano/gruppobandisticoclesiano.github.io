@@ -288,13 +288,21 @@
     }
 
     .hero-content {
+        position: absolute;
+        inset: 0;
+        display: flex;
         max-width: 100%;
+        padding: 6.75rem 1.25rem max(2rem, env(safe-area-inset-bottom));
         transform: none;
     }
-    
+
     .hero-copy {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
         padding: 0;
         margin: 0 auto;
+        width: 100%;
         text-align: center;
     }
 
@@ -306,14 +314,15 @@
         margin-right: auto;
         margin-bottom: 1.25rem;
     }
-    
+
     .hero-cta {
         flex-direction: row;
         flex-wrap: nowrap;
         justify-content: center;
         gap: 0.75rem;
+        margin-top: auto;
     }
-    
+
     .btn-primary-custom,
     .btn-secondary-custom {
         flex: 1 1 0;
@@ -323,7 +332,7 @@
         padding: 0.875rem 1rem;
         font-size: 0.9rem;
     }
-    
+
     .scroll-indicator {
         display: none;
     }
@@ -365,19 +374,17 @@
         opacity: 1;
         transform: none;
     }
-    
+
     .particle {
         animation: none;
     }
-    
+
     .music-note,
     .hero-title .highlight::after {
         animation: none;
     }
-    
+
     .wheel {
         animation: none;
     }
 }
-
-
