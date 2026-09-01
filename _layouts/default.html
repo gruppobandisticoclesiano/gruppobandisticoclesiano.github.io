@@ -10,6 +10,7 @@
     {% unless page.hide_footer %}
     {% include footer.html %}
     {% endunless %}
+    {% include privacy-consent.html %}
     <script>
         (function () {
             "use strict";
@@ -28,5 +29,6 @@
         })();
     </script>
     {% include bootstrap.html %}
+    <script src="js/privacy-consent.js"></script>
 </body>
 </html>

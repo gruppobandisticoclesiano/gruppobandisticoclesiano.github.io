@@ -1,0 +1,32 @@
+<aside class="privacy-banner" data-consent-banner role="dialog" aria-labelledby="privacy-banner-title"
+    aria-describedby="privacy-banner-description" hidden>
+    <div class="privacy-banner-content">
+        <div>
+            <h2 id="privacy-banner-title">Contenuti esterni e privacy</h2>
+            <p id="privacy-banner-description">I contenuti forniti da terze parti vengono bloccati per impostazione
+                predefinita. Se li attivi, le terze parti potrebbero raccogliere dati sul tuo utilizzo.</p>
+        </div>
+        <div class="privacy-actions">
+            <button class="privacy-button privacy-button-secondary" type="button" data-consent-reject>Rifiuta</button>
+            <button class="privacy-button privacy-button-primary" type="button" data-consent-accept>Accetta</button>
+        </div>
+    </div>
+</aside>
+
+<dialog class="privacy-dialog" data-consent-dialog aria-labelledby="privacy-dialog-title"
+    aria-describedby="privacy-dialog-description">
+    <div class="privacy-dialog-content">
+        <div class="privacy-dialog-header">
+            <h2 id="privacy-dialog-title">Preferenze sui contenuti esterni</h2>
+            <button class="privacy-dialog-close" type="button" data-consent-dialog-close
+                aria-label="Chiudi">&times;</button>
+        </div>
+        <p id="privacy-dialog-description">Scegli se consentire il caricamento dei contenuti incorporati forniti
+            da terze parti. La preferenza si applica a tutti i contenuti esterni presenti nel sito.</p>
+        <p class="privacy-status" aria-live="polite">Stato attuale: <strong data-consent-status></strong></p>
+        <div class="privacy-actions">
+            <button class="privacy-button privacy-button-secondary" type="button" data-consent-reject>Rifiuta</button>
+            <button class="privacy-button privacy-button-primary" type="button" data-consent-accept>Accetta</button>
+        </div>
+    </div>
+</dialog>

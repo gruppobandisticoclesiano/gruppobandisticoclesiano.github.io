@@ -122,15 +122,9 @@ permalink: "/contattaci.html"
                             </a>
                         </div>
                     </div>
-                    <div class="location-map">
-                        <iframe 
-                            src="https://www.google.com/maps?q=Via+Doss+di+Pez+22,+38023+Cles+TN,+Italia&amp;output=embed"
-                            title="Mappa Google della sede del Gruppo Bandistico Clesiano"
-                            loading="lazy"
-                            referrerpolicy="no-referrer"
-                            allowfullscreen="">
-                        </iframe>
-                    </div>
+                    {% include third-party-embed.html wrapper_class="location-map"
+                    src="https://www.google.com/maps?q=Via+Doss+di+Pez+22,+38023+Cles+TN,+Italia&amp;output=embed"
+                    title="Mappa Google della sede del Gruppo Bandistico Clesiano" %}
                 </div>
             </div>
         </section>
