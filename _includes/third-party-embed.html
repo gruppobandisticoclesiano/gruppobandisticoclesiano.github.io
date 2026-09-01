@@ -15,7 +15,7 @@
         </button>
     </div>
     <iframe data-consent-src="{{ include.src }}" title="{{ include.title }}" loading="lazy"
-        referrerpolicy="no-referrer"
+        referrerpolicy="strict-origin-when-cross-origin"
         {% if include.type == "video" %}allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"{% endif %}
         allowfullscreen hidden></iframe>
 </div>
