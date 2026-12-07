@@ -1,0 +1,691 @@
+/* ============================================
+   Natale 2026 - "Il pacchetto rosso"
+   Landing raggiunta dal QR code stampato sul pacchetto rosso.
+   Stile: illustrazione piatta su carta, come la locandina del concerto.
+   ============================================ */
+
+:root {
+    color-scheme: light;
+
+    --paper: #f7f0e1;
+    --card: #fffaf0;
+    --red: #ec3a1c;
+    /* Rosso per testi piccoli su carta (contrasto >= 4.5:1). */
+    --red-text: #c42a12;
+    --green-900: #0b3d2d;
+    --green-800: #0e4a37;
+    --green-600: #17694c;
+    --mustard: #f2b233;
+    --ink: #1f2b25;
+    --ink-soft: #4b5a52;
+
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --gutter: 20px;
+
+    /* Larghezza del pacchetto protagonista. */
+    --gw: min(64vw, 300px, 40svh);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--paper);
+    /* Grana della carta. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+h1,
+h2,
+p,
+figure {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    z-index: 100;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    border-radius: 0 0 10px 10px;
+    background: var(--green-800);
+    color: var(--card);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+.page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+main {
+    flex: 1 0 auto;
+    outline: none;
+}
+
+/* ============================================
+   Intestazione e titolo
+   ============================================ */
+
+.top {
+    padding: 14px var(--gutter);
+}
+
+.top-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--green-800);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.top-brand img {
+    width: 32px;
+    height: auto;
+}
+
+.top-brand:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.intro {
+    padding: 4px var(--gutter) 0;
+    text-align: center;
+}
+
+.kicker {
+    color: var(--green-600);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.kicker-star {
+    color: var(--mustard);
+}
+
+.title {
+    margin: 0.12em 0 0;
+    color: var(--green-800);
+    font-family: var(--font-display);
+    font-style: italic;
+    line-height: 0.92;
+}
+
+.title-small {
+    display: block;
+    font-size: clamp(2.1rem, 9.5vw, 3.6rem);
+    font-weight: 500;
+}
+
+.title-big {
+    display: block;
+    margin-top: -0.04em;
+    color: var(--red);
+    font-size: clamp(4.4rem, 22vw, 8.5rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.lead {
+    margin-top: 0.7rem;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+    text-wrap: balance;
+}
+
+/* A pacchetto aperto il titolo si fa più compatto, per lasciare spazio al video. */
+.is-open .title-small {
+    font-size: clamp(1.8rem, 8vw, 3rem);
+}
+
+.is-open .title-big {
+    font-size: clamp(3.4rem, 17vw, 6.5rem);
+}
+
+/* La frase sotto il titolo si riferisce al pacchetto chiuso. */
+.js.is-open .lead {
+    display: none;
+}
+
+/* ============================================
+   Palco con il pacchetto (solo con JavaScript)
+   ============================================ */
+
+.stage {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px var(--gutter) 44px;
+}
+
+.js:not(.is-open) .stage {
+    display: flex;
+}
+
+.js:not(.is-open) .gifts {
+    display: none;
+}
+
+.stage-scene {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-width: 980px;
+}
+
+.stage-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.deco-gift {
+    position: absolute;
+    height: auto;
+    animation: deco-bob 5.5s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+}
+
+.deco-a { left: -6vw; top: 4%; width: 21vw; rotate: -9deg; --d: -1.2s; }
+.deco-b { left: -3vw; bottom: 0; width: 19vw; rotate: 7deg; --d: -3.4s; }
+.deco-c { right: -5vw; top: 0; width: 20vw; rotate: 8deg; --d: -2.1s; }
+.deco-d { right: -4vw; bottom: -2%; width: 23vw; rotate: -6deg; --d: -4.4s; }
+.deco-e,
+.deco-f,
+.deco-g,
+.deco-h { display: none; }
+
+@keyframes deco-bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -6px; }
+}
+
+/* Il pacchetto rosso */
+.gift {
+    position: relative;
+    width: var(--gw);
+    height: calc(var(--gw) * 1.02);
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    animation: gift-float 4.6s ease-in-out infinite;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.gift > * {
+    position: absolute;
+    display: block;
+}
+
+.gift-shadow {
+    left: 10%;
+    right: 10%;
+    bottom: -4%;
+    height: 8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(14, 74, 55, 0.24), rgba(14, 74, 55, 0));
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.gift-card {
+    left: 13%;
+    bottom: 4%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 74%;
+    aspect-ratio: 1.42;
+    padding: 3.5% 3.5% 0;
+    border-radius: 2px;
+    background: var(--card);
+    box-shadow: 0 8px 20px -8px rgba(31, 43, 37, 0.45);
+    transition: transform 0.85s var(--ease-back);
+}
+
+.gift-card-photo {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #d9d2c2;
+}
+
+.gift-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gift-card-caption {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-800);
+    font-family: var(--font-display);
+    font-size: calc(var(--gw) * 0.052);
+    font-style: italic;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.gift-body {
+    left: 6%;
+    bottom: 0;
+    z-index: 2;
+    width: 88%;
+    height: auto;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.gift-lid {
+    left: 0;
+    bottom: calc(var(--gw) * 0.55);
+    z-index: 3;
+    width: 100%;
+    height: auto;
+}
+
+.gift-bow {
+    left: 27%;
+    bottom: calc(var(--gw) * 0.559);
+    z-index: 4;
+    width: 46%;
+    height: auto;
+}
+
+.gift-tag {
+    left: 57%;
+    bottom: calc(var(--gw) * 0.39);
+    z-index: 5;
+    width: 34%;
+    height: auto;
+    overflow: visible;
+    transform-origin: 2% 6%;
+    rotate: 12deg;
+    animation: tag-swing 3.2s ease-in-out infinite;
+}
+
+.gift-tag text {
+    fill: var(--green-800);
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-style: italic;
+    font-weight: 600;
+}
+
+.gift-ribbon {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transition: transform 0.35s ease-in;
+}
+
+@keyframes gift-float {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-8px) rotate(-1deg); }
+}
+
+@keyframes tag-swing {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: rotate(-7deg); }
+}
+
+/* Sequenza di apertura */
+.gift.is-opening {
+    animation: none;
+}
+
+.gift.is-hop {
+    animation: gift-hop 0.42s ease-out both;
+}
+
+.gift.is-untied .gift-bow {
+    opacity: 0;
+    transform: translateY(-20%) scale(0.3) rotate(-35deg);
+    transition: transform 0.38s ease-in, opacity 0.3s ease-in;
+}
+
+.gift.is-untied .gift-tag {
+    opacity: 0;
+    transform: translate(20%, 70%) rotate(70deg);
+    animation: none;
+    transition: transform 0.5s ease-in, opacity 0.4s 0.1s;
+}
+
+.gift.is-untied .gift-ribbon {
+    transform: scaleY(0);
+}
+
+.gift.is-lid-off .gift-lid {
+    animation: lid-off 0.8s var(--ease-out) forwards;
+}
+
+.gift.is-card-out .gift-card {
+    transform: translateY(-76%);
+}
+
+.gift.is-leaving .gift-body,
+.gift.is-leaving .gift-shadow {
+    opacity: 0;
+    transform: translateY(14%);
+}
+
+@keyframes gift-hop {
+    0% { transform: none; }
+    30% { transform: translateY(3%) scale(1.06, 0.9); }
+    62% { transform: translateY(-7%) scale(0.96, 1.05); }
+    85% { transform: translateY(0) scale(1.02, 0.98); }
+    100% { transform: none; }
+}
+
+@keyframes lid-off {
+    0% { transform: none; opacity: 1; }
+    30% { transform: translate(-3%, -150%) rotate(-9deg); opacity: 1; }
+    75% { transform: translate(-38%, -230%) rotate(-28deg) scale(0.85); opacity: 1; }
+    100% { transform: translate(-55%, -260%) rotate(-36deg) scale(0.6); opacity: 0; }
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 56px;
+    padding: 0.85em 1.6em;
+    border: 0;
+    border-radius: 999px;
+    font: 600 1.0625rem/1.2 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-out), box-shadow 0.2s, background-color 0.2s, color 0.2s, opacity 0.3s;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+.btn svg {
+    flex-shrink: 0;
+}
+
+.btn-open {
+    margin-top: 30px;
+    padding-inline: 2em;
+    background: var(--green-800);
+    color: var(--card);
+    font-size: 1.125rem;
+    box-shadow: 0 12px 26px -12px rgba(14, 74, 55, 0.8), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.btn-open svg {
+    color: var(--mustard);
+}
+
+.btn-open:hover {
+    background: var(--green-900);
+}
+
+.is-gift-opening .btn-open {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+}
+
+/* ============================================
+   Contenuto del pacchetto: il video
+   ============================================ */
+
+.gifts {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 30px var(--gutter) 56px;
+    text-align: center;
+}
+
+.section-title {
+    margin-bottom: 0.8em;
+    color: var(--green-800);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.15;
+    outline: none;
+}
+
+.is-revealing .reveal {
+    animation: rise 0.7s var(--ease-out) 0.25s both;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Video, presentato come la foto contenuta nel pacchetto */
+.video-frame {
+    padding: 10px 10px 0;
+    border-radius: 3px;
+    background: var(--card);
+    box-shadow: 0 1px 0 rgba(31, 43, 37, 0.05), 0 26px 50px -26px rgba(31, 43, 37, 0.55);
+}
+
+.video-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--green-900);
+}
+
+.video-screen iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-caption {
+    padding: 14px 8px 16px;
+    color: var(--green-800);
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 4.4vw, 1.35rem);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* ============================================
+   Footer: una pila di regali
+   ============================================ */
+
+.foot-pile {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 8px;
+    margin-bottom: -2px;
+}
+
+.foot-pile .deco-gift {
+    position: static;
+    width: clamp(38px, 9vw, 64px);
+    margin: 0 -2px;
+    animation: none;
+}
+
+.foot-pile .deco-gift:nth-child(1) { rotate: -5deg; }
+.foot-pile .deco-gift:nth-child(2) { rotate: 3deg; }
+.foot-pile .deco-gift:nth-child(3) { rotate: -2deg; }
+.foot-pile .deco-gift:nth-child(4) { width: clamp(44px, 10.5vw, 74px); }
+.foot-pile .deco-gift:nth-child(5) { rotate: 4deg; }
+.foot-pile .deco-gift:nth-child(6) { rotate: -3deg; }
+.foot-pile .deco-gift:nth-child(7) { rotate: 2deg; }
+
+.foot-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 20px;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background: var(--green-800);
+    color: var(--card);
+    text-align: center;
+}
+
+.foot-name {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 18px;
+}
+
+.foot-links a,
+.foot-replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--card);
+    font: 500 0.875rem/1.2 var(--font-body);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.foot-band :focus-visible {
+    outline-color: var(--mustard);
+}
+
+.foot-replay {
+    display: none;
+}
+
+.js.is-open .foot-replay {
+    display: inline-flex;
+}
+
+/* Coriandoli */
+.confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* ============================================
+   Schermi più ampi
+   ============================================ */
+
+@media (min-width: 760px) {
+    :root {
+        --gutter: 32px;
+        --gw: min(40vw, 340px, 44svh);
+    }
+
+    .top {
+        padding-top: 20px;
+    }
+
+    .stage {
+        padding-top: 26px;
+    }
+
+    .deco-a { left: 3%; top: 2%; width: 118px; }
+    .deco-b { left: 13%; bottom: 0; width: 108px; }
+    .deco-c { right: 5%; top: 0; width: 112px; }
+    .deco-d { right: 12%; bottom: 0; width: 132px; }
+    .deco-e { display: block; left: 21%; top: 30%; width: 72px; rotate: 6deg; --d: -0.6s; }
+    .deco-f { display: block; left: -1%; top: 44%; width: 98px; rotate: -4deg; --d: -2.8s; }
+    .deco-g { display: block; right: 22%; top: 36%; width: 76px; rotate: -8deg; --d: -1.7s; }
+    .deco-h { display: block; right: -1%; top: 46%; width: 104px; rotate: 5deg; --d: -3.9s; }
+
+    .video-frame {
+        padding: 14px 14px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

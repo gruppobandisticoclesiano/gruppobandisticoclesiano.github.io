@@ -8,6 +8,19 @@ robots: "noindex, follow"
 no_schema: true
 absolute_urls: true
 ---
+<script>
+    // Indirizzi stampati (es. sul pacchetto di Natale) digitati a mano con maiuscole,
+    // spazi o trattini: reindirizza alla pagina corretta invece di mostrare la 404.
+    (function () {
+        var aliases = { natale2026: "{{ '/natale2026/' | relative_url }}", natale2026html: "{{ '/natale2026/' | relative_url }}", pacchettorosso: "{{ '/natale2026/' | relative_url }}" };
+        var key = window.location.pathname;
+        try { key = decodeURIComponent(key); } catch (error) {}
+        key = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (aliases[key]) {
+            window.location.replace(aliases[key]);
+        }
+    })();
+</script>
 <main id="main-content" class="not-found-page">
         <section class="not-found-hero" aria-labelledby="not-found-title">
             <div class="not-found-content">

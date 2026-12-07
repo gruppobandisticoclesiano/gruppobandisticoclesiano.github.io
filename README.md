@@ -35,6 +35,20 @@ I contenuti ripetuti sono stati spostati in `_data/`, in modo da evitare duplica
 | `_data/media_gallery.yml` | Immagini della pagina media |
 | `_data/transparency.yml` | Dati della pagina trasparenza |
 
+### Pagina speciale "Il pacchetto rosso" (`/natale2026/`)
+
+Landing raggiunta dal QR code stampato sul pacchetto rosso regalato al Concerto di Natale 2026. Non è indicizzata (`noindex`, esclusa dalla sitemap) e non compare nel menu.
+
+| File | Contenuto |
+| --- | --- |
+| `natale2026.html` | Testi e ID del video YouTube (nel front matter in cima al file) |
+| `css/natale2026.css`, `js/natale2026.js` | Stile e animazioni della pagina |
+| `_includes/natale2026-gift.html` | Pacchetti decorativi in SVG |
+| `_layouts/minimal.html` | Layout essenziale senza navbar, Bootstrap e banner privacy |
+| `images/natale2026/` | Anteprima social (`og.jpg`, 1200x630) |
+
+Per pubblicare il video definitivo basta cambiare `video.youtube_id` nel front matter: anche la foto che esce dal pacchetto usa la copertina del video. Il player YouTube viene caricato subito, all'apertura della pagina. La pagina 404 reindirizza a `/natale2026/` anche gli indirizzi digitati con maiuscole, spazi o trattini.
+
 Per aggiornare una pagina, quando possibile, modificare prima il relativo file YAML in `_data/`. Le pagine `.html` dovrebbero contenere soprattutto struttura, sezioni e richiami agli include.
 
 ## Sviluppo locale

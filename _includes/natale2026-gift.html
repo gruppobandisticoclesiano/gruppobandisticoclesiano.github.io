@@ -1,0 +1,73 @@
+{% comment %}
+    Pacchetto decorativo in stile illustrazione piatta (pagina /natale2026/).
+    Parametri:
+      id           identificativo univoco (serve per il motivo SVG)
+      h            altezza della scatola in unità SVG (larghezza fissa 100, default 100)
+      fill         colore della carta
+      motif        dots | stripes | hstripes | diag | stars | trees | plain
+      motif_color  colore del motivo
+      ribbon       colore del nastro
+      cross        true per aggiungere il nastro orizzontale
+      bow          top | center | none (default top)
+      class        classi CSS aggiuntive
+{% endcomment %}
+{% assign gh = include.h | default: 100 %}
+{% assign top = 30 %}
+{% assign bottom = gh | plus: top %}
+{% assign mid = gh | divided_by: 2.0 | plus: top %}
+{% assign vbh = gh | plus: 34 %}
+{% assign pid = 'gift-motif-' | append: include.id %}
+{% assign bow = include.bow | default: 'top' %}
+{% if bow == 'center' %}{% assign bow_y = mid %}{% else %}{% assign bow_y = top %}{% endif %}
+<svg class="deco-gift {{ include.class }}" viewBox="0 0 120 {{ vbh }}" aria-hidden="true" focusable="false">
+    {% unless include.motif == 'plain' or include.motif == nil %}
+    <defs>
+        {% case include.motif %}
+        {% when 'dots' %}
+        <pattern id="{{ pid }}" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r="3.4" fill="{{ include.motif_color }}"/>
+            <circle cx="17" cy="17" r="3.4" fill="{{ include.motif_color }}"/>
+        </pattern>
+        {% when 'stripes' %}
+        <pattern id="{{ pid }}" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="5.5" height="12" fill="{{ include.motif_color }}"/>
+        </pattern>
+        {% when 'hstripes' %}
+        <pattern id="{{ pid }}" width="12" height="12" patternUnits="userSpaceOnUse">
+            <rect width="12" height="4.5" fill="{{ include.motif_color }}"/>
+        </pattern>
+        {% when 'diag' %}
+        <pattern id="{{ pid }}" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+            <rect width="3.6" height="13" fill="{{ include.motif_color }}"/>
+        </pattern>
+        {% when 'stars' %}
+        <pattern id="{{ pid }}" width="30" height="30" patternUnits="userSpaceOnUse">
+            <path d="M9 2.5Q10 8.6 15.5 9.5Q10 10.4 9 16.5Q8 10.4 2.5 9.5Q8 8.6 9 2.5Z" fill="{{ include.motif_color }}"/>
+            <path d="M23 18.5v7M19.5 22h7" stroke="{{ include.motif_color }}" stroke-width="2.2" stroke-linecap="round"/>
+        </pattern>
+        {% when 'trees' %}
+        <pattern id="{{ pid }}" width="32" height="34" patternUnits="userSpaceOnUse">
+            <path d="M8 3L13.5 12H11L15 19H1L5 12H2.5Z" fill="{{ include.motif_color }}"/>
+            <path d="M24 20L29.5 29H27L31 36H17L21 29H18.5Z" fill="{{ include.motif_color }}"/>
+        </pattern>
+        {% endcase %}
+    </defs>
+    {% endunless %}
+    <path d="M10.6 {{ top }}L109.3 {{ top | plus: 0.8 }}L110 {{ bottom }}L10 {{ bottom | minus: 0.6 }}Z" fill="{{ include.fill }}"/>
+    {% unless include.motif == 'plain' or include.motif == nil %}
+    <path d="M10.6 {{ top }}L109.3 {{ top | plus: 0.8 }}L110 {{ bottom }}L10 {{ bottom | minus: 0.6 }}Z" fill="url(#{{ pid }})"/>
+    {% endunless %}
+    <path d="M55.6 {{ top }}H64.2L64.6 {{ bottom }}H55.2Z" fill="{{ include.ribbon }}"/>
+    {% if include.cross %}
+    <path d="M10.2 {{ mid | minus: 4.4 }}L109.8 {{ mid | minus: 3.8 }}V{{ mid | plus: 4.6 }}L10.2 {{ mid | plus: 4 }}Z" fill="{{ include.ribbon }}"/>
+    {% endif %}
+    {% unless bow == 'none' %}
+    <g transform="translate(60 {{ bow_y }})" fill="none" stroke="{{ include.ribbon }}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 0C-5-13-24-21-27-11C-29-3-13 1 0 0"/>
+        <path d="M0 0C5-13 24-21 27-11C29-3 13 1 0 0"/>
+        <path d="M-1 1C-3 8-7 15-12 24"/>
+        <path d="M1 1C3 8 7 15 12 24"/>
+        <circle r="3.6" fill="{{ include.ribbon }}" stroke="none"/>
+    </g>
+    {% endunless %}
+</svg>

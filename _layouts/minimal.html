@@ -1,0 +1,20 @@
+---
+standalone: true
+---
+<!DOCTYPE html>
+{% comment %}
+    Layout essenziale per le pagine speciali (es. landing raggiunte da QR code):
+    niente navbar, footer, Bootstrap e banner privacy. La pagina gestisce da sé
+    struttura e stili. I percorsi degli asset usano `page.root`
+    (es. "../" per una pagina pubblicata in una sottocartella).
+{% endcomment %}
+{% assign root = page.root | default: '' %}
+<html lang="{{ site.lang | default: 'it' }}">
+{% include head.html %}
+<body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
+{{ content }}
+{% for script in page.scripts %}
+    <script src="{{ root }}{{ script }}"></script>
+{% endfor %}
+</body>
+</html>

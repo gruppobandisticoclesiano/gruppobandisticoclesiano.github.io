@@ -14,3 +14,11 @@
     font-display: swap;
     src: url('../assets/fonts/playfair-display/playfair-display-latin-variable.woff2') format('woff2');
 }
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: italic;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../assets/fonts/playfair-display/playfair-display-latin-italic-variable.woff2') format('woff2');
+}
