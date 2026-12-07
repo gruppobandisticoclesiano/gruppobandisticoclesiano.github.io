@@ -7,6 +7,8 @@
     const COOKIE_MAX_AGE = 60 * 60 * 24 * 180;
     const ACCEPTED = "accepted";
     const REJECTED = "rejected";
+    // Preferenza applicata finché l'utente non sceglie esplicitamente.
+    const DEFAULT_PREFERENCE = ACCEPTED;
 
     const banner = document.querySelector("[data-consent-banner]");
     const dialog = document.querySelector("[data-consent-dialog]");
@@ -216,15 +218,17 @@
         });
     }
 
-    currentPreference = readPreference();
+    const storedPreference = readPreference();
+    currentPreference = storedPreference || DEFAULT_PREFERENCE;
     updateStatus(currentPreference);
 
     if (currentPreference === ACCEPTED) {
         loadExternalContent();
     } else {
         blockExternalContent();
-        if (!currentPreference && banner) {
-            banner.hidden = false;
-        }
+    }
+
+    if (!storedPreference && banner) {
+        banner.hidden = false;
     }
 })();
