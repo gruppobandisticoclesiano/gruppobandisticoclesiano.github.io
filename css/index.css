@@ -34,46 +34,13 @@
     pointer-events: none;
 }
 
-/* Animated gradient overlay */
+/* Velatura scura localizzata dietro al testo: garantisce il contrasto del titolo
+   senza scurire il resto della foto */
 .hero-overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 24% 28%, rgba(192, 52, 64, 0.2) 0%, rgba(192, 52, 64, 0.08) 24%, transparent 52%);
+    background: radial-gradient(ellipse 48% 42% at 22% 26%, rgba(22, 21, 33, 0.72) 0%, rgba(22, 21, 33, 0.45) 55%, transparent 100%);
     z-index: 1;
-}
-
-/* Floating particles */
-.hero-particles {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    overflow: hidden;
-}
-
-.particle {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    background: rgba(230, 57, 70, 0.6);
-    border-radius: 50%;
-    animation: float 15s infinite ease-in-out;
-}
-
-.particle:nth-child(1) { left: 10%; top: 20%; animation-delay: 0s; }
-.particle:nth-child(2) { left: 20%; top: 80%; animation-delay: 2s; width: 8px; height: 8px; }
-.particle:nth-child(3) { left: 60%; top: 40%; animation-delay: 4s; width: 6px; height: 6px; }
-.particle:nth-child(4) { left: 80%; top: 70%; animation-delay: 6s; width: 12px; height: 12px; }
-.particle:nth-child(5) { left: 90%; top: 10%; animation-delay: 8s; }
-
-@keyframes float {
-    0%, 100% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 0.6;
-    }
-    50% {
-        transform: translateY(-100px) rotate(180deg);
-        opacity: 1;
-    }
 }
 
 .hero-content {
@@ -105,38 +72,6 @@
     }
 }
 
-/* Badge */
-.badge-year {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.7);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 1.25rem;
-    animation: fadeIn 0.5s var(--transition-smooth) 0.3s forwards;
-    opacity: 0;
-}
-
-.badge-year::before,
-.badge-year::after {
-    content: '';
-    width: 40px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.3);
-}
-
-@keyframes badgePop {
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
 /* Title */
 .hero-title {
     font-family: var(--font-display);
@@ -163,28 +98,15 @@
 }
 
 .hero-title .highlight {
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--color-accent-on-dark);
+    text-shadow: 0 2px 18px rgba(18, 17, 28, 0.65);
     white-space: nowrap;
 }
 
 .hero-title .highlight::after {
     content: '\00a0\266B';
     display: inline-block;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
     animation: bounce 2s infinite;
-}
-
-.music-note {
-    display: none;
-    margin-left: 0.28em;
-    animation: bounce 2s infinite;
-    -webkit-text-fill-color: var(--color-gold);
 }
 
 @keyframes bounce {
@@ -213,7 +135,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+    background: var(--gradient-accent);
     color: var(--color-white);
     font-family: var(--font-body);
     font-weight: 600;
@@ -264,7 +186,7 @@
 /* Focus states */
 .btn-primary-custom:focus-visible,
 .btn-secondary-custom:focus-visible {
-    outline: 3px solid var(--color-gold);
+    outline: 3px solid var(--color-white);
     outline-offset: 3px;
 }
 
@@ -283,8 +205,13 @@
         object-position: center bottom;
     }
 
+    /* Su mobile il testo è centrato in alto: basta il gradiente verticale qui sotto */
+    .hero-overlay {
+        display: none;
+    }
+
     .hero-section::before {
-        background: linear-gradient(180deg, rgba(33, 32, 49, 0.86) 0%, rgba(33, 32, 49, 0.58) 34%, rgba(33, 32, 49, 0.12) 62%, rgba(33, 32, 49, 0.5) 100%);
+        background: linear-gradient(180deg, rgba(33, 32, 49, 0.9) 0%, rgba(33, 32, 49, 0.8) 30%, rgba(33, 32, 49, 0.12) 58%, rgba(33, 32, 49, 0.5) 100%);
     }
 
     .hero-content {
@@ -332,10 +259,6 @@
         padding: 0.875rem 1rem;
         font-size: 0.9rem;
     }
-
-    .scroll-indicator {
-        display: none;
-    }
 }
 
 @media (max-width: 360px) {
@@ -365,26 +288,14 @@
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
     .hero-copy,
-    .badge-year,
     .hero-title,
-    .hero-subtitle,
-    .hero-cta,
-    .scroll-indicator {
+    .hero-cta {
         animation: none;
         opacity: 1;
         transform: none;
     }
 
-    .particle {
-        animation: none;
-    }
-
-    .music-note,
     .hero-title .highlight::after {
-        animation: none;
-    }
-
-    .wheel {
         animation: none;
     }
 }

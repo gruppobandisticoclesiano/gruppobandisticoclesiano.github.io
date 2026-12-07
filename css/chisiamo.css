@@ -31,7 +31,7 @@
     justify-content: center;
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+    background: var(--gradient-accent);
     border-radius: 50%;
     margin-bottom: 1.5rem;
     color: var(--color-white);
@@ -42,7 +42,7 @@
     font-size: clamp(1rem, 2vw, 1.15rem);
     line-height: 1.8;
     color: var(--color-text);
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
 }
 
 .intro-text strong {
@@ -50,14 +50,30 @@
     font-weight: 700;
 }
 
+/* Link all'inizio della timeline */
 .scroll-hint {
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
     color: var(--color-text-muted);
     font-size: 0.9rem;
     font-weight: 500;
+    text-decoration: none;
+    transition: color 0.3s var(--transition-smooth);
+}
+
+.scroll-hint:hover,
+.scroll-hint:focus-visible {
+    color: var(--color-accent);
+}
+
+.scroll-hint:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
 }
 
 .scroll-hint svg {
@@ -77,13 +93,17 @@
     background: var(--color-bg);
 }
 
+/*
+ * Voci alternate a sinistra e a destra. Ogni voce parte un po' prima della fine
+ * della precedente (sovrapposizione fissa), così non resta mezza pagina vuota
+ * ma i pannelli restano ben distanziati tra loro.
+ */
 .timeline {
     position: relative;
     max-width: 1100px;
     margin: 0 auto;
 }
 
-/* Center line */
 .timeline-line {
     position: absolute;
     left: 50%;
@@ -95,23 +115,29 @@
     border-radius: 3px;
 }
 
-/* Timeline items */
 .timeline-item {
     position: relative;
-    display: flex;
-    justify-content: flex-end;
     padding-right: calc(50% + 40px);
-    padding-bottom: 4rem;
+    padding-bottom: 5rem;
+    /* Il box della voce copre anche la metà opposta: i clic passano alla voce sotto */
+    pointer-events: none;
     opacity: 0;
     transform: translateX(-30px);
-    transition: all 0.6s var(--transition-smooth);
+    transition: opacity 0.6s var(--transition-smooth), transform 0.6s var(--transition-smooth);
 }
 
-.timeline-item:nth-child(even) {
-    justify-content: flex-start;
+.timeline-item + .timeline-item {
+    margin-top: -160px;
+}
+
+.timeline-item:nth-of-type(even) {
     padding-right: 0;
     padding-left: calc(50% + 40px);
     transform: translateX(30px);
+}
+
+.timeline-item:last-of-type {
+    padding-bottom: 0;
 }
 
 .timeline-item.in-view {
@@ -119,11 +145,15 @@
     transform: translateX(0);
 }
 
-/* Timeline marker */
+.timeline-content {
+    pointer-events: auto;
+}
+
+/* Timeline marker: sulla linea centrale, lato interno della colonna */
 .timeline-marker {
     position: absolute;
+    top: 1rem;
     left: 50%;
-    top: 0;
     width: 20px;
     height: 20px;
     background: var(--color-white);
@@ -131,7 +161,7 @@
     border-radius: 50%;
     transform: translateX(-50%);
     z-index: 2;
-    transition: all 0.3s var(--transition-smooth);
+    transition: background-color 0.3s var(--transition-smooth), box-shadow 0.3s var(--transition-smooth);
 }
 
 .timeline-item.in-view .timeline-marker {
@@ -140,29 +170,32 @@
 }
 
 .timeline-item-highlight .timeline-marker {
+    top: 0.8rem;
     width: 26px;
     height: 26px;
     border-width: 5px;
-    border-color: var(--color-gold);
+    border-color: var(--color-accent-light);
 }
 
 .timeline-item-highlight.in-view .timeline-marker {
-    background: var(--color-gold);
+    background: var(--color-accent-light);
     box-shadow: 0 0 0 8px rgba(230, 57, 70, 0.3);
 }
 
-/* Timeline content */
-.timeline-content {
-    max-width: 100%;
-}
 
-time {
-    display: inline-block;
+.timeline time {
+    display: block;
     font-family: var(--font-display);
     font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
+    line-height: 1.6;
     color: var(--color-primary);
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+/* Nella colonna sinistra l'anno sta vicino alla linea */
+.timeline-item:nth-of-type(odd) time {
+    text-align: right;
 }
 
 .timeline-item-highlight time {
@@ -175,28 +208,29 @@ time {
     border-radius: 16px;
     overflow: hidden;
     box-shadow: var(--shadow-md);
-    transition: all 0.3s var(--transition-smooth);
 }
 
-.timeline-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
-}
-
-.timeline-image {
-    margin: 0;
+.timeline-image-wrapper {
     overflow: hidden;
 }
 
+/* Immagine intera (niente ritaglio): le foto storiche e le locandine restano leggibili */
+.timeline-image {
+    display: block;
+    background: #efece6;
+}
+
 .timeline-image img {
+    display: block;
     width: 100%;
-    height: 220px;
-    object-fit: cover;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
     transition: transform 0.5s var(--transition-smooth);
 }
 
-.timeline-card:hover .timeline-image img {
-    transform: scale(1.05);
+.timeline-image-wrapper:hover .timeline-image img {
+    transform: scale(1.03);
 }
 
 .timeline-text {
@@ -211,114 +245,37 @@ time {
     margin: 0;
 }
 
-.timeline-text strong {
-    color: var(--color-accent);
-}
-
 /* ============================================
-   CTA Section
-   ============================================ */
-.cta-section {
-    padding: 2rem 1rem 5rem;
-    background: var(--color-bg);
-}
-
-.cta-card {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-    border-radius: 24px;
-    padding: clamp(2.5rem, 6vw, 4rem);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.cta-card::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -20%;
-    width: 60%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
-    pointer-events: none;
-}
-
-.cta-card h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
-    font-weight: 700;
-    color: var(--color-white);
-    margin-bottom: 0.75rem;
-}
-
-.cta-card p {
-    font-family: var(--font-body);
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.7);
-    margin-bottom: 2rem;
-}
-
-.btn-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
-    color: var(--color-white);
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 1rem;
-    padding: 1rem 2rem;
-    border-radius: 50px;
-    text-decoration: none;
-    transition: all 0.3s var(--transition-smooth);
-    box-shadow: 0 4px 15px rgba(192, 52, 64, 0.4);
-}
-
-.btn-cta:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(192, 52, 64, 0.5);
-    color: var(--color-white);
-}
-
-.btn-cta svg {
-    transition: transform 0.3s var(--transition-smooth);
-}
-
-.btn-cta:hover svg {
-    transform: translateX(5px);
-}
-
-/* ============================================
-   Responsive Design - Fixed Mobile Timeline
+   Responsive: una colonna con linea a sinistra
    ============================================ */
 @media (max-width: 900px) {
     .timeline-line {
         left: 20px;
     }
-    
+
     .timeline-item,
-    .timeline-item:nth-child(even) {
-        justify-content: flex-start;
+    .timeline-item:nth-of-type(even) {
         padding-left: 60px;
-        padding-right: 1rem;
+        padding-right: 0;
+        padding-bottom: 3rem;
         transform: translateX(-30px);
     }
-    
+
+    .timeline-item + .timeline-item {
+        margin-top: 0;
+    }
+
     .timeline-item.in-view,
-    .timeline-item:nth-child(even).in-view {
+    .timeline-item:nth-of-type(even).in-view {
         transform: translateX(0);
     }
-    
+
     .timeline-marker {
         left: 20px;
     }
-    
-    .timeline-content {
-        width: 100%;
-    }
-    
-    .timeline-image img {
-        height: 180px;
+
+    .timeline-item:nth-of-type(odd) time {
+        text-align: left;
     }
 }
 
@@ -326,101 +283,72 @@ time {
     .page-hero {
         min-height: 40vh;
     }
-    
+
     .intro-section {
         margin-top: -2rem;
         padding: 0 1rem;
     }
-    
+
     .intro-card {
         padding: 1.5rem;
     }
-    
+
     .intro-icon {
         width: 60px;
         height: 60px;
     }
-    
+
     .intro-icon svg {
         width: 32px;
         height: 32px;
     }
-    
-    /* Timeline mobile fixes */
+
     .timeline-section {
         padding: 3rem 1rem;
     }
-    
-    .timeline {
-        padding-left: 0;
-    }
-    
+
     .timeline-line {
         left: 12px;
         width: 2px;
     }
-    
+
     .timeline-item,
-    .timeline-item:nth-child(even) {
+    .timeline-item:nth-of-type(even) {
         padding-left: 40px;
-        padding-right: 0;
         padding-bottom: 2.5rem;
     }
-    
+
     .timeline-marker {
         left: 12px;
+        top: 0.55rem;
         width: 14px;
         height: 14px;
         border-width: 3px;
     }
-    
+
     .timeline-item-highlight .timeline-marker {
+        top: 0.45rem;
         width: 18px;
         height: 18px;
         border-width: 3px;
     }
-    
-    time {
+
+    .timeline time {
         font-size: 1.25rem;
-        margin-bottom: 0.75rem;
+        margin-bottom: 0.5rem;
     }
-    
+
     .timeline-card {
         border-radius: 12px;
     }
-    
+
     .timeline-text {
         padding: 1rem;
     }
-    
+
     .timeline-text p {
         font-size: 0.9rem;
         line-height: 1.6;
-    }
-    
-    .timeline-image img {
-        height: 160px;
-    }
-    
-    /* CTA section mobile */
-    .cta-section {
-        padding: 1rem 1rem 3rem;
-    }
-    
-    .cta-card {
-        padding: 2rem 1.5rem;
-        border-radius: 16px;
-    }
-    
-    .cta-card p {
-        font-size: 1rem;
-        margin-bottom: 1.5rem;
-    }
-    
-    .btn-cta {
-        width: 100%;
-        justify-content: center;
-        padding: 0.875rem 1.5rem;
     }
 }
 
@@ -428,36 +356,28 @@ time {
     .timeline-line {
         left: 10px;
     }
-    
+
     .timeline-item,
-    .timeline-item:nth-child(even) {
+    .timeline-item:nth-of-type(even) {
         padding-left: 32px;
     }
-    
+
     .timeline-marker {
         left: 10px;
         width: 12px;
         height: 12px;
     }
-    
+
     .timeline-item-highlight .timeline-marker {
         width: 14px;
         height: 14px;
     }
-    
-    .timeline-image img {
-        height: 140px;
-    }
-    
+
     .timeline-text {
         padding: 0.875rem;
     }
-    
-    .timeline-text p {
-        font-size: 0.85rem;
-    }
-    
-    time {
+
+    .timeline time {
         font-size: 1.1rem;
     }
 }
@@ -466,165 +386,17 @@ time {
    Reduced Motion
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
-    .timeline-item {
-        animation: none;
+    .timeline-item,
+    .timeline-item:nth-of-type(even) {
         opacity: 1;
         transform: none;
     }
-    
+
     .scroll-hint svg {
         animation: none;
     }
-    
-    .timeline-card:hover {
+
+    .timeline-image-wrapper:hover .timeline-image img {
         transform: none;
-    }
-    
-    .timeline-card:hover .timeline-image img {
-        transform: none;
-    }
-}
-
-/* ============================================
-   Timeline Image Zoom Functionality
-   ============================================ */
-.timeline-image-wrapper {
-    position: relative;
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    font: inherit;
-    overflow: hidden;
-    text-align: inherit;
-}
-
-.timeline-zoom-button {
-    display: none;
-}
-
-/* Hover overlay effect */
-.timeline-image-wrapper::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 0%, rgba(33, 32, 49, 0.3) 100%);
-    opacity: 0;
-    transition: opacity 0.3s var(--transition-smooth);
-    pointer-events: none;
-}
-
-.timeline-image-wrapper:hover::after {
-    opacity: 1;
-}
-
-@media (max-width: 768px) {
-    .timeline-zoom-button {
-        display: none;
-    }
-}
-
-/* ============================================
-   Timeline Modal Styles
-   ============================================ */
-.timeline-modal .modal-dialog {
-    max-width: 90vw;
-}
-
-.timeline-modal .modal-content {
-    background: #1a1a1a;
-    border: none;
-    border-radius: 16px;
-    overflow: hidden;
-}
-
-.timeline-modal .modal-header {
-    background: #1a1a1a;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.25rem 1.5rem;
-}
-
-.timeline-modal .modal-title {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--color-white);
-}
-
-.timeline-modal .btn-close {
-    background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
-    opacity: 0.8;
-    padding: 0.75rem;
-}
-
-.timeline-modal .btn-close:hover {
-    opacity: 1;
-}
-
-.timeline-modal .modal-body {
-    padding: 1.5rem;
-    background: #1a1a1a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 300px;
-}
-
-.timeline-modal .modal-body img {
-    width: 100%;
-    height: auto;
-    max-height: 80vh;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-}
-
-/* Modal backdrop */
-.timeline-modal.show {
-    backdrop-filter: blur(8px);
-}
-
-/* Responsive modal */
-@media (max-width: 768px) {
-    .timeline-modal .modal-dialog {
-        max-width: 95vw;
-        margin: 1rem auto;
-    }
-    
-    .timeline-modal .modal-body {
-        padding: 1rem;
-    }
-    
-    .timeline-modal .modal-body img {
-        max-height: 70vh;
-    }
-    
-    .timeline-modal .modal-title {
-        font-size: 1.1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .timeline-modal .modal-header {
-        padding: 1rem;
-    }
-    
-    .timeline-modal .modal-body {
-        padding: 0.75rem;
-    }
-    
-    .timeline-modal .modal-body img {
-        max-height: 65vh;
-    }
-    
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-    .timeline-zoom-button {
-        display: none;
     }
 }

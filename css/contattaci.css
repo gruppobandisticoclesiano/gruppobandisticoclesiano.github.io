@@ -22,12 +22,6 @@
     border-radius: 20px;
     padding: 2rem;
     box-shadow: var(--shadow-md);
-    transition: transform 0.3s var(--transition-smooth), box-shadow 0.3s var(--transition-smooth);
-}
-
-.contact-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
 }
 
 .contact-card-icon {
@@ -66,15 +60,64 @@
     gap: 0.5rem;
     font-family: var(--font-body);
     font-weight: 600;
-    font-size: clamp(0.82rem, 1.1vw, 0.9rem);
+    font-size: 0.95rem;
+    line-height: 1.35;
     color: var(--color-accent);
     text-decoration: none;
+    min-height: 48px;
     padding: 0.75rem 1.25rem;
     background: rgba(192, 52, 64, 0.08);
-    border-radius: 50px;
-    transition: all 0.3s var(--transition-smooth);
-    white-space: nowrap;
+    border-radius: 24px;
+    transition: background-color 0.3s var(--transition-smooth), color 0.3s var(--transition-smooth);
     max-width: 100%;
+}
+
+/* L'indirizzo va a capo (dopo la @, grazie a <wbr>) invece di rimpicciolirsi */
+.email-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Copia indirizzo */
+.copy-email {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.copy-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 50px;
+    background: var(--color-white);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-button:hover {
+    border-color: var(--color-primary);
+    background: var(--color-bg);
+}
+
+.copy-button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+.copy-feedback {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1f7a4d;
 }
 
 .email-link:hover {
@@ -303,9 +346,8 @@
     .contact-card-title {
         font-size: 1.25rem;
     }
-    
+
     .email-link {
-        font-size: 0.8rem;
         padding: 0.625rem 1rem;
     }
     
@@ -323,7 +365,7 @@
     }
     
     .social-handle {
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
     }
     
     .location-section {
@@ -363,8 +405,9 @@
     }
     
     .email-link {
-        font-size: clamp(0.66rem, 3.4vw, 0.75rem);
-        padding: 0.625rem 0.75rem;
+        gap: 0.4rem;
+        padding: 0.625rem 0.875rem;
+        font-size: 0.875rem;
     }
     
     .social-icon {
@@ -392,7 +435,6 @@
    Reduced Motion
    ============================================ */
 @media (prefers-reduced-motion: reduce) {
-    .contact-card:hover,
     .social-link:hover {
         transform: none;
     }

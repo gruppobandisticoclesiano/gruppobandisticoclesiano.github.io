@@ -1,0 +1,6 @@
+<button type="button" class="gallery-trigger poster-card" data-bs-toggle="modal" data-bs-target="#{{ include.modal_id }}" data-image="{{ include.poster.image }}" data-title="{{ include.poster.title | escape }}">
+    <span class="poster-image">
+        <img src="{{ include.poster.image }}" alt="{{ include.poster.alt | escape }}" loading="lazy" decoding="async">
+    </span>
+    <span class="zoom-badge" aria-hidden="true">{% include icon-zoom.html size="20" %}</span>
+</button>

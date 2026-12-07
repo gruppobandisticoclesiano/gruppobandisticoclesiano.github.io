@@ -37,35 +37,22 @@ permalink: "/concerti.html"
 <section class="gallery-section">
     <div class="container">
         {% for year in site.data.concerts %}
-        <div class="year-section">
+        <section class="year-section" aria-labelledby="year-{{ year.year }}">
             <div class="year-header">
-                <span class="year-line"></span>
-                <h2 class="year-title">{{ year.year }}</h2>
-                <span class="year-line"></span>
+                <span class="year-line" aria-hidden="true"></span>
+                <h2 class="year-title" id="year-{{ year.year }}">{{ year.year }}</h2>
+                <span class="year-line" aria-hidden="true"></span>
             </div>
             <div class="posters-grid">
                 {% for poster in year.posters %}
-                <button type="button" class="poster-card" data-bs-toggle="modal" data-bs-target="#posterModal" data-poster="{{ poster.image }}" data-title="{{ poster.title | escape }}">
-                    <div class="poster-image">
-                        <img src="{{ poster.image }}" alt="{{ poster.alt | escape }}" loading="lazy">
-                        <div class="poster-overlay">
-                            <div class="zoom-icon">
-                                {% include icon-zoom.html size="32" %}
-                            </div>
-                        </div>
-                    </div>
-                </button>
+                {% include poster-card.html poster=poster modal_id="posterModal" %}
                 {% endfor %}
             </div>
-        </div>
+        </section>
         {% endfor %}
     </div>
 </section>
 
-<!-- Modal for Expanded View -->
-{% include image-modal.html class="poster-modal" modal_id="posterModal" label_id="posterModalLabel" title="Locandina Concerto" image_id="modalPosterImage" %}
-
+{% include image-modal.html modal_id="posterModal" title="Locandina Concerto" %}
 
     </main>
-
-{% include image-modal-script.html modal_id="posterModal" image_attribute="data-poster" image_id="modalPosterImage" label_id="posterModalLabel" fallback_alt="Locandina concerto" %}

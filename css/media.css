@@ -31,18 +31,7 @@
     order: 1;
 }
 
-/* Section Labels & Titles */
-.section-label {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    margin-bottom: 0.75rem;
-}
-
+/* Section Titles */
 .section-title {
     font-family: var(--font-display);
     font-size: clamp(1.75rem, 4vw, 2.5rem);
@@ -91,30 +80,6 @@
     transform: scale(1.1);
 }
 
-/* Repertoire Tags */
-.repertoire-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.5rem;
-}
-
-.tag {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    background: var(--color-bg);
-    padding: 0.375rem 0.875rem;
-    border-radius: 50px;
-    border: 1px solid var(--color-border);
-}
-
-.media-section-alt .tag {
-    background: var(--color-bg);
-}
-
 /* ============================================
    Gallery Carousel
    ============================================ */
@@ -129,8 +94,8 @@
     background: var(--color-primary);
 }
 
-.carousel-inner {
-    border-radius: 20px;
+.carousel-item {
+    position: relative;
 }
 
 .carousel-item img {
@@ -139,44 +104,50 @@
     object-fit: cover;
 }
 
-/* Carousel Caption */
-.carousel-caption {
+/* Didascalia della foto, sempre visibile; lo spazio in basso è per i controlli
+   che stanno in trasparenza sopra la foto */
+.carousel-caption-text {
     position: absolute;
-    bottom: 0;
     left: 0;
     right: 0;
-    padding: 2rem 1.5rem 1.5rem;
-    background: linear-gradient(to top, rgba(33, 32, 49, 0.95) 0%, rgba(33, 32, 49, 0.7) 60%, transparent 100%);
-    text-align: left;
-}
-
-.caption-year {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--color-accent);
-    background: rgba(192, 52, 64, 0.2);
-    padding: 0.25rem 0.625rem;
-    border-radius: 4px;
-    margin-bottom: 0.5rem;
-}
-
-.carousel-caption h3 {
-    font-family: var(--font-body);
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--color-white);
+    bottom: 0;
+    z-index: 2;
     margin: 0;
+    padding: 3.5rem 1.25rem 3.5rem;
+    background: linear-gradient(to top, rgba(22, 21, 31, 0.88) 0%, rgba(22, 21, 31, 0.55) 55%, transparent 100%);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 600;
     line-height: 1.4;
+    pointer-events: none;
 }
 
-/* Carousel Controls */
-.carousel-control-prev,
-.carousel-control-next {
+/* Tutta la foto è cliccabile per ingrandirla */
+.zoom-button {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    width: 100%;
+    height: 100%;
+}
+
+.zoom-button:focus-visible {
+    outline: 3px solid var(--color-white);
+    outline-offset: -3px;
+}
+
+/* In basso ci sono didascalia e controlli: la lente va in alto a destra */
+.zoom-button .zoom-badge {
+    top: 0.75rem;
+    bottom: auto;
+}
+
+/* Frecce: centrate sulla foto */
+.gallery-carousel .carousel-control-prev,
+.gallery-carousel .carousel-control-next {
     width: 15%;
     opacity: 1;
-    transition: opacity 0.3s var(--transition-smooth);
     z-index: 30;
 }
 
@@ -190,7 +161,7 @@
     border-radius: 50%;
     color: var(--color-primary);
     box-shadow: var(--shadow-md);
-    transition: all 0.3s var(--transition-smooth);
+    transition: transform 0.3s var(--transition-smooth), background-color 0.3s var(--transition-smooth), color 0.3s var(--transition-smooth);
 }
 
 .carousel-control-prev:hover .carousel-nav-icon,
@@ -200,27 +171,134 @@
     transform: scale(1.1);
 }
 
-/* Carousel Indicators */
-.carousel-indicators {
-    bottom: 1rem;
-    margin-bottom: 0;
-    z-index: 30;
+.carousel-control-prev:focus-visible,
+.carousel-control-next:focus-visible {
+    outline: none;
 }
 
-.carousel-indicators button {
+.carousel-control-prev:focus-visible .carousel-nav-icon,
+.carousel-control-next:focus-visible .carousel-nav-icon {
+    outline: 3px solid var(--color-white);
+    outline-offset: 3px;
+}
+
+/* Controlli in trasparenza sopra la foto: pausa/avvio + indicatori (target 24x24).
+   La barra lascia passare i clic (sotto c'è la foto cliccabile), i controlli no. */
+.carousel-toolbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 31;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 56px;
+    padding: 0 0.75rem 0.25rem;
+    pointer-events: none;
+}
+
+.carousel-toolbar > .carousel-pause,
+.gallery-carousel .carousel-indicators [data-bs-target] {
+    pointer-events: auto;
+}
+
+.carousel-pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--color-white);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.carousel-pause:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.carousel-pause:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+}
+
+.carousel-pause .icon-play,
+.carousel-pause.is-paused .icon-pause {
+    display: none;
+}
+
+.carousel-pause.is-paused .icon-play {
+    display: block;
+}
+
+.gallery-carousel .carousel-indicators {
+    position: static;
+    flex: 1;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+}
+
+.gallery-carousel .carousel-indicators [data-bs-target] {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    opacity: 1;
+}
+
+.gallery-carousel .carousel-indicators [data-bs-target]::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
     width: 8px;
     height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.5);
-    border: none;
-    margin: 0 4px;
-    transition: all 0.3s var(--transition-smooth);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s var(--transition-smooth), background-color 0.3s var(--transition-smooth);
 }
 
-.carousel-indicators button.active {
-    width: 24px;
-    border-radius: 4px;
+.gallery-carousel .carousel-indicators [data-bs-target]:hover::before {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.gallery-carousel .carousel-indicators .active::before {
+    width: 20px;
     background: var(--color-white);
+}
+
+.gallery-carousel .carousel-indicators [data-bs-target]:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 0;
+    border-radius: 6px;
+}
+
+.carousel-counter {
+    display: none;
+    flex: 1;
+    text-align: center;
+    color: var(--color-white);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 /* ============================================
@@ -356,33 +434,10 @@
 }
 
 /* ============================================
-   CTA Section
+   CTA YouTube (la card è condivisa in style.css)
    ============================================ */
-.cta-section {
-    padding: 3rem 1rem 5rem;
-    background: var(--color-bg);
-}
-
 .cta-card {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-    border-radius: 24px;
-    padding: clamp(2.5rem, 6vw, 4rem);
-    text-align: center;
-    position: relative;
-    overflow: hidden;
     max-width: 800px;
-    margin: 0 auto;
-}
-
-.cta-card::before {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -20%;
-    width: 60%;
-    height: 200%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
-    pointer-events: none;
 }
 
 .cta-icon {
@@ -397,52 +452,19 @@
     margin-bottom: 1.5rem;
 }
 
-.cta-card h2 {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    font-weight: 700;
-    color: var(--color-white);
-    margin-bottom: 0.75rem;
-}
-
-.cta-card p {
-    font-family: var(--font-body);
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.7);
-    margin-bottom: 2rem;
-}
-
-.btn-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 1rem;
-    padding: 1rem 2rem;
-    border-radius: 50px;
-    text-decoration: none;
-    transition: all 0.3s var(--transition-smooth);
-}
-
-.btn-youtube {
+/* Bianco su #cc0000: contrasto 5.9:1 */
+.btn-cta.btn-youtube {
     background: var(--color-youtube);
-    color: var(--color-white);
-    box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+    box-shadow: 0 4px 15px rgba(204, 0, 0, 0.35);
 }
 
-.btn-youtube:hover {
-    background: #cc0000;
-    color: var(--color-white);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(255, 0, 0, 0.5);
+.btn-cta.btn-youtube:hover,
+.btn-cta.btn-youtube:focus-visible {
+    background: #a80000;
+    box-shadow: 0 8px 25px rgba(204, 0, 0, 0.45);
 }
 
-.btn-cta svg {
-    transition: transform 0.3s var(--transition-smooth);
-}
-
-.btn-cta:hover svg {
+.btn-youtube:hover svg {
     transform: translate(3px, -3px);
 }
 
@@ -455,20 +477,16 @@
         grid-template-columns: 1fr;
         gap: 2rem;
     }
-    
+
     .media-block-reverse .media-content,
     .media-block-reverse .media-visual {
         order: unset;
     }
-    
+
     .media-content {
         text-align: center;
     }
-    
-    .repertoire-tags {
-        justify-content: center;
-    }
-    
+
     .video-link {
         justify-content: center;
     }
@@ -476,9 +494,21 @@
     .podcast-section .media-block {
         grid-template-columns: 1fr;
     }
-    
+
     .carousel-item img {
         height: 300px;
+    }
+}
+
+/* Sotto i 576px gli indicatori non entrano: al loro posto il contatore "3 / 10" */
+@media (max-width: 575.98px) {
+    .gallery-carousel .carousel-indicators {
+        display: none;
+    }
+
+    .carousel-counter {
+        display: block;
+        padding-right: 44px;
     }
 }
 
@@ -486,17 +516,22 @@
     .media-section {
         padding: 3rem 1rem;
     }
-    
+
     .section-title {
         font-size: 1.5rem;
     }
-    
+
     .section-text {
         font-size: 0.95rem;
     }
-    
+
     .carousel-item img {
         height: 250px;
+    }
+
+    .carousel-caption-text {
+        padding: 2.5rem 1rem 3.4rem;
+        font-size: 0.9rem;
     }
 
     .podcast-card {
@@ -515,56 +550,29 @@
     .podcast-link {
         grid-column: 1;
     }
-    
-    .carousel-caption {
-        padding: 1.5rem 1rem 1rem;
-    }
-    
-    .carousel-caption h3 {
-        font-size: 0.95rem;
-    }
-    
+
     .carousel-nav-icon {
         width: 40px;
         height: 40px;
     }
-    
+
     .carousel-nav-icon svg {
         width: 20px;
         height: 20px;
     }
-    
-    .gallery-carousel .carousel-control-prev,
-    .gallery-carousel .carousel-control-next {
-        opacity: 1;
-    }
-    
+
     .video-wrapper {
         border-radius: 16px;
     }
-    
-    .cta-section {
-        padding: 2rem 1rem 3rem;
-    }
-    
-    .cta-card {
-        padding: 2rem 1.5rem;
-        border-radius: 16px;
-    }
-    
+
     .cta-icon {
         width: 64px;
         height: 64px;
     }
-    
+
     .cta-icon svg {
         width: 32px;
         height: 32px;
-    }
-    
-    .btn-cta {
-        width: 100%;
-        justify-content: center;
     }
 }
 
@@ -572,14 +580,7 @@
    Focus States & Accessibility
    ============================================ */
 .video-link:focus-visible,
-.podcast-link:focus-visible,
-.btn-cta:focus-visible {
-    outline: 3px solid var(--color-accent);
-    outline-offset: 3px;
-}
-
-.carousel-control-prev:focus-visible .carousel-nav-icon,
-.carousel-control-next:focus-visible .carousel-nav-icon {
+.podcast-link:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
 }
@@ -591,7 +592,7 @@
     .carousel-item {
         transition: none;
     }
-    
+
     .video-link:hover {
         gap: 0.5rem;
     }
@@ -603,161 +604,9 @@
     .podcast-link:hover {
         gap: 0.5rem;
     }
-    
+
     .carousel-control-prev:hover .carousel-nav-icon,
     .carousel-control-next:hover .carousel-nav-icon {
         transform: none;
-    }
-}
-
-/* ============================================
-   Zoom Button for Carousel
-   ============================================ */
-.carousel-item {
-    position: relative;
-}
-
-.zoom-button {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    display: block;
-    color: var(--color-accent);
-    cursor: pointer;
-    z-index: 15;
-    transition: all 0.3s var(--transition-smooth);
-    padding: 0;
-}
-
-.zoom-button::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, transparent 0%, rgba(33, 32, 49, 0.3) 100%);
-    opacity: 0;
-    transition: opacity 0.3s var(--transition-smooth);
-    pointer-events: none;
-}
-
-.zoom-button:hover::after,
-.zoom-button:focus-visible::after {
-    opacity: 1;
-}
-
-.zoom-button svg {
-    display: none;
-}
-
-.zoom-button:focus-visible {
-    outline: 3px solid var(--color-accent);
-    outline-offset: -3px;
-}
-
-.carousel-control-prev,
-.carousel-control-next {
-    z-index: 30;
-}
-
-@media (max-width: 768px) {
-    .zoom-button svg {
-        display: none;
-    }
-}
-
-/* ============================================
-   Image Modal Styles
-   ============================================ */
-.image-modal .modal-dialog {
-    max-width: 90vw;
-}
-
-.image-modal .modal-content {
-    background: #1a1a1a;
-    border: none;
-    border-radius: 16px;
-    overflow: hidden;
-}
-
-.image-modal .modal-header {
-    background: #1a1a1a;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 1.25rem 1.5rem;
-}
-
-.image-modal .modal-title {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--color-white);
-}
-
-.image-modal .btn-close {
-    background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
-    opacity: 0.8;
-    padding: 0.75rem;
-}
-
-.image-modal .btn-close:hover {
-    opacity: 1;
-}
-
-.image-modal .modal-body {
-    padding: 1.5rem;
-    background: #1a1a1a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 300px;
-}
-
-.image-modal .modal-body img {
-    width: 100%;
-    height: auto;
-    max-height: 80vh;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-}
-
-/* Modal backdrop */
-.image-modal.show {
-    backdrop-filter: blur(8px);
-}
-
-/* Responsive modal */
-@media (max-width: 768px) {
-    .image-modal .modal-dialog {
-        max-width: 95vw;
-        margin: 1rem auto;
-    }
-    
-    .image-modal .modal-body {
-        padding: 1rem;
-    }
-    
-    .image-modal .modal-body img {
-        max-height: 70vh;
-    }
-    
-    .image-modal .modal-title {
-        font-size: 1.1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .image-modal .modal-header {
-        padding: 1rem;
-    }
-    
-    .image-modal .modal-body {
-        padding: 0.75rem;
-    }
-    
-    .image-modal .modal-body img {
-        max-height: 65vh;
     }
 }

@@ -25,21 +25,21 @@
     {% endunless %}
 
     <title>{{ page.title }}</title>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/x-icon" href="{{ root }}favicon.ico">
 
     {% if page.preload_image %}
-    <link rel="preload" as="image" href="{{ page.preload_image }}">
+    <link rel="preload" as="image" href="{{ root }}{{ page.preload_image }}">
     {% endif %}
 
-    <link rel="preload" href="assets/fonts/inter/inter-latin-variable.woff2" as="font" type="font/woff2"
+    <link rel="preload" href="{{ root }}assets/fonts/inter/inter-latin-variable.woff2" as="font" type="font/woff2"
         crossorigin>
-    <link rel="preload" href="assets/fonts/playfair-display/playfair-display-latin-variable.woff2" as="font"
+    <link rel="preload" href="{{ root }}assets/fonts/playfair-display/playfair-display-latin-variable.woff2" as="font"
         type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/vendor/bootstrap/5.3.2/bootstrap.min.css">
-    <link rel="stylesheet" href="css/fonts.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="{{ root }}assets/vendor/bootstrap/5.3.2/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ root }}css/fonts.css">
+    <link rel="stylesheet" href="{{ root }}css/style.css">
     {% if page.css %}
-    <link rel="stylesheet" href="{{ page.css }}">
+    <link rel="stylesheet" href="{{ root }}{{ page.css }}">
     {% endif %}
-    <link rel="stylesheet" href="css/privacy-consent.css">
+    <link rel="stylesheet" href="{{ root }}css/privacy-consent.css">
 </head>

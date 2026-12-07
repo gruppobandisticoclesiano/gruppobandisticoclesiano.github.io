@@ -1,13 +1,26 @@
-<div class="modal fade {{ include.class }}" id="{{ include.modal_id }}" tabindex="-1" aria-labelledby="{{ include.label_id }}" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+<div class="modal fade image-modal" id="{{ include.modal_id }}" tabindex="-1" aria-labelledby="{{ include.modal_id }}Title" aria-hidden="true" data-gallery-modal>
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="{{ include.label_id }}">{{ include.title }}</h5>
+                <h2 class="modal-title" id="{{ include.modal_id }}Title" data-gallery-title>{{ include.title }}</h2>
+                <span class="image-modal-counter" data-gallery-counter aria-hidden="true"></span>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Chiudi"></button>
             </div>
             <div class="modal-body">
-                <img src="" alt="" id="{{ include.image_id }}">
+                <button type="button" class="image-modal-nav image-modal-prev" data-gallery-prev aria-label="Immagine precedente" hidden>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                </button>
+                <img alt="" data-gallery-image>
+                <button type="button" class="image-modal-nav image-modal-next" data-gallery-next aria-label="Immagine successiva" hidden>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                </button>
+                <span class="visually-hidden" data-gallery-status aria-live="polite"></span>
             </div>
         </div>
     </div>
 </div>
+<script src="{{ root }}js/image-gallery.js" defer></script>

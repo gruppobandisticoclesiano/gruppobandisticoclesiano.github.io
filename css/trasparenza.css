@@ -41,27 +41,6 @@
     margin-right: auto;
 }
 
-.association-info {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-}
-
-.info-badge {
-    display: inline-block;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    color: var(--color-text);
-    background: var(--color-bg);
-    padding: 0.5rem 1rem;
-    border-radius: 50px;
-}
-
-.info-badge strong {
-    color: var(--color-primary);
-}
-
 /* ============================================
    Transparency Section
    ============================================ */
@@ -121,7 +100,7 @@
     justify-content: center;
     min-width: 60px;
     padding: 0.5rem 1rem;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+    background: var(--gradient-accent);
     color: var(--color-white);
     font-family: var(--font-body);
     font-weight: 700;
@@ -241,9 +220,6 @@
     color: var(--color-text-muted);
     font-style: italic;
     font-weight: 500;
-}
-
-.amount-total {
 }
 
 .date {
@@ -427,11 +403,6 @@
 }
 
 @media (max-width: 480px) {
-    .info-badge {
-        font-size: 0.75rem;
-        padding: 0.375rem 0.75rem;
-    }
-    
     .data-table:not(.data-table-simple) tbody td::before {
         max-width: 35%;
         font-size: 0.8rem;

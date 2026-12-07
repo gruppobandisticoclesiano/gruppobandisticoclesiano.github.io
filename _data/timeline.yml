@@ -1,6 +1,8 @@
 - label: "1886"
   datetime: "1886"
   image: "images/history/1_1886.webp"
+  width: 960
+  height: 659
   title: "Prima foto conosciuta del Corpo Bandistico di Cles (1886)"
   alt: "Prima foto conosciuta del Corpo Bandistico di Cles, 1886"
   text: >-
@@ -8,6 +10,8 @@
 - label: "1905"
   datetime: "1905"
   image: "images/history/2_1905.webp"
+  width: 960
+  height: 826
   title: "La banda durante la processione del Corpus Domini (1905)"
   alt: "La banda durante la processione del Corpus Domini, 1905"
   text: >-
@@ -15,6 +19,8 @@
 - label: "1906"
   datetime: "1906"
   image: "images/history/3_1906.webp"
+  width: 960
+  height: 389
   title: "Nascita dell'Unione sportiva del gruppo ciclisti (1906)"
   alt: "Nascita dell'Unione sportiva del gruppo ciclisti, 1906"
   text: >-
@@ -22,6 +28,8 @@
 - label: "1907"
   datetime: "1907"
   image: "images/history/4_1907.webp"
+  width: 881
+  height: 901
   title: "Locandina teatrale con menzione della banda (1907)"
   alt: "Locandina teatrale con menzione della banda, 1907"
   text: >-
@@ -29,6 +37,8 @@
 - label: "Anni '30"
   datetime: "1930"
   image: "images/history/5_30.webp"
+  width: 720
+  height: 480
   title: "La banda oratoriale di Cles negli anni '30"
   alt: "La banda oratoriale di Cles negli anni '30"
   text: >-
@@ -36,6 +46,8 @@
 - label: "Anni '50"
   datetime: "1950"
   image: "images/history/6_50.webp"
+  width: 1500
+  height: 1061
   title: "La banda suona in piazza negli anni '50"
   alt: "La banda suona in piazza negli anni '50"
   text: >-
@@ -43,6 +55,8 @@
 - label: "1999"
   datetime: "1999"
   image: "images/history/7_1999.webp"
+  width: 1280
+  height: 960
   title: "Rifondazione della banda (1999)"
   alt: "Rifondazione della banda nel 1999"
   highlight: true
@@ -51,6 +65,8 @@
 - label: "2000-2010"
   datetime: "2000"
   image: "images/history/8_2009.webp"
+  width: 1500
+  height: 1125
   title: "Il Gruppo Bandistico Clesiano nel decennio 2000-2010"
   alt: "Il Gruppo Bandistico Clesiano nel decennio 2000-2010"
   text: >-
@@ -58,6 +74,8 @@
 - label: "Oggi"
   datetime: "2024"
   image: "images/history/9_2020.webp"
+  width: 1500
+  height: 884
   title: "Il Gruppo Bandistico Clesiano oggi"
   alt: "Il Gruppo Bandistico Clesiano oggi"
   text: >-

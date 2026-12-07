@@ -28,42 +28,55 @@ preload_image: "images/media/2019_anniversario.webp"
                     </div>
                     <div class="media-visual">
                         <div class="gallery-carousel">
-                            <div id="img-carousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
-    <div class="carousel-indicators">
-        {% for item in site.data.media_gallery %}
-        <button type="button" data-bs-target="#img-carousel" data-bs-slide-to="{{ forloop.index0 }}"{% if forloop.first %} class="active" aria-current="true"{% endif %} aria-label="Slide {{ forloop.index }}"></button>
-        {% endfor %}
-    </div>
-    <div class="carousel-inner">
-        {% for item in site.data.media_gallery %}
-        <div class="carousel-item{% if forloop.first %} active{% endif %}">
-            <img src="{{ item.image }}" class="d-block w-100" alt="{{ item.alt | escape }}" decoding="async"{% if forloop.first %} loading="eager" fetchpriority="high"{% else %} loading="lazy" fetchpriority="low"{% endif %}>
-            <button type="button" class="zoom-button" data-bs-toggle="modal" data-bs-target="#imageModal"
-                data-image="{{ item.image }}"
-                data-title="{{ item.title | escape }}"
-                aria-label="Ingrandisci immagine">
-                {% include icon-zoom.html size="24" %}
-            </button>
-        </div>
-        {% endfor %}
-    </div>
-    <button class="carousel-control-prev" type="button" data-bs-target="#img-carousel" data-bs-slide="prev">
-        <span class="carousel-nav-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 18 9 12 15 6"/>
-            </svg>
-        </span>
-        <span class="visually-hidden">Precedente</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#img-carousel" data-bs-slide="next">
-        <span class="carousel-nav-icon" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"/>
-            </svg>
-        </span>
-        <span class="visually-hidden">Successivo</span>
-    </button>
-</div>
+                            <div id="img-carousel" class="carousel slide" aria-roledescription="carousel" aria-label="Galleria fotografica">
+                                <div class="carousel-inner">
+                                    {% for item in site.data.media_gallery %}
+                                    <div class="carousel-item{% if forloop.first %} active{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} di {{ forloop.length }}">
+                                        <img src="{{ item.image }}" class="d-block w-100" alt="{{ item.alt | escape }}" decoding="async"{% if forloop.first %} loading="eager" fetchpriority="high"{% else %} loading="lazy" fetchpriority="low"{% endif %}>
+                                        <p class="carousel-caption-text">{{ item.title }}</p>
+                                        <button type="button" class="gallery-trigger zoom-button" data-bs-toggle="modal" data-bs-target="#imageModal"
+                                            data-image="{{ item.image }}"
+                                            data-title="{{ item.title | escape }}"
+                                            aria-label="Ingrandisci la foto: {{ item.title | escape }}">
+                                            <span class="zoom-badge" aria-hidden="true">{% include icon-zoom.html size="20" %}</span>
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#img-carousel" data-bs-slide="prev">
+                                    <span class="carousel-nav-icon" aria-hidden="true">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="15 18 9 12 15 6"/>
+                                        </svg>
+                                    </span>
+                                    <span class="visually-hidden">Foto precedente</span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#img-carousel" data-bs-slide="next">
+                                    <span class="carousel-nav-icon" aria-hidden="true">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="9 18 15 12 9 6"/>
+                                        </svg>
+                                    </span>
+                                    <span class="visually-hidden">Foto successiva</span>
+                                </button>
+                                <div class="carousel-toolbar">
+                                    <button type="button" class="carousel-pause" data-carousel-pause aria-label="Metti in pausa la presentazione">
+                                        <svg class="icon-pause" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <rect x="6" y="5" width="4" height="14" rx="1"/>
+                                            <rect x="14" y="5" width="4" height="14" rx="1"/>
+                                        </svg>
+                                        <svg class="icon-play" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>
+                                        </svg>
+                                    </button>
+                                    <div class="carousel-indicators">
+                                        {% for item in site.data.media_gallery %}
+                                        <button type="button" data-bs-target="#img-carousel" data-bs-slide-to="{{ forloop.index0 }}"{% if forloop.first %} class="active" aria-current="true"{% endif %} aria-label="Foto {{ forloop.index }}: {{ item.title | escape }}"></button>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="carousel-counter" data-carousel-counter aria-hidden="true">1 / {{ site.data.media_gallery | size }}</span>
+                                </div>
+                            </div>
     </div>
     </div>
     </div>
@@ -204,7 +217,72 @@ preload_image: "images/media/2019_anniversario.webp"
         </div>
     </section>
 
-    {% include image-modal.html class="image-modal" modal_id="imageModal" label_id="imageModalLabel" title="Foto" image_id="modalImage" %}
+    {% include image-modal.html modal_id="imageModal" title="Foto" %}
     </main>
 
-{% include image-modal-script.html modal_id="imageModal" image_attribute="data-image" image_id="modalImage" label_id="imageModalLabel" fallback_alt="Foto galleria" %}
+<script>
+    /* Carosello: autoplay con pulsante pausa/avvio (WCAG 2.2.2), pausa al passaggio del mouse,
+       stop quando l'utente interagisce con la tastiera e nessun autoplay con "riduci movimento". */
+    document.addEventListener("DOMContentLoaded", function () {
+        "use strict";
+
+        const element = document.getElementById("img-carousel");
+        const toggle = element ? element.querySelector("[data-carousel-pause]") : null;
+        const counter = element ? element.querySelector("[data-carousel-counter]") : null;
+
+        if (!element || !toggle || !window.bootstrap) {
+            return;
+        }
+
+        const total = element.querySelectorAll(".carousel-item").length;
+        const carousel = window.bootstrap.Carousel.getOrCreateInstance(element, {
+            interval: 6000,
+            ride: false,
+            pause: false,
+            touch: true
+        });
+        let userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let hovering = false;
+
+        function update() {
+            if (userPaused || hovering) {
+                carousel.pause();
+            } else {
+                carousel.cycle();
+            }
+
+            toggle.classList.toggle("is-paused", userPaused);
+            toggle.setAttribute("aria-label", userPaused ? "Avvia la presentazione" : "Metti in pausa la presentazione");
+        }
+
+        toggle.addEventListener("click", function () {
+            userPaused = !userPaused;
+            update();
+        });
+
+        element.addEventListener("mouseenter", function () {
+            hovering = true;
+            update();
+        });
+
+        element.addEventListener("mouseleave", function () {
+            hovering = false;
+            update();
+        });
+
+        element.addEventListener("focusin", function (event) {
+            if (event.target !== toggle && !userPaused) {
+                userPaused = true;
+                update();
+            }
+        });
+
+        element.addEventListener("slide.bs.carousel", function (event) {
+            if (counter) {
+                counter.textContent = (event.to + 1) + " / " + total;
+            }
+        });
+
+        update();
+    });
+</script>

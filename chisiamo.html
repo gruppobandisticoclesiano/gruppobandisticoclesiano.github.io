@@ -29,18 +29,18 @@ permalink: "/chisiamo.html"
                     <p class="intro-text">
                         La banda di Cles è una delle associazioni più antiche della borgata, con testimonianze della sua esistenza a partire dalla fine del diciannovesimo secolo. Dopo uno scioglimento negli anni '60 a causa di un organico ridotto, l'associazione è stata rifondata nel <strong>1999</strong>.
                     </p>
-                    <div class="scroll-hint">
+                    <a class="scroll-hint" href="#storia">
                         <span>Scopri la nostra storia</span>
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 5v14M5 12l7 7 7-7"/>
                         </svg>
-                    </div>
+                    </a>
                 </div>
             </div>
         </section>
 
         <!-- Timeline -->
-        <section class="timeline-section" aria-label="Storia del Gruppo Bandistico Clesiano">
+        <section class="timeline-section" id="storia" aria-label="Storia del Gruppo Bandistico Clesiano">
             <div class="timeline">
                 <div class="timeline-line" aria-hidden="true"></div>
                 {% for item in site.data.timeline %}
@@ -49,15 +49,13 @@ permalink: "/chisiamo.html"
                     <div class="timeline-content">
                         <time datetime="{{ item.datetime }}">{{ item.label }}</time>
                         <div class="timeline-card">
-                            <button type="button" class="timeline-image-wrapper" data-bs-toggle="modal" data-bs-target="#timelineModal"
+                            <button type="button" class="gallery-trigger timeline-image-wrapper" data-bs-toggle="modal" data-bs-target="#timelineModal"
                                 data-image="{{ item.image }}"
                                 data-title="{{ item.title | escape }}">
-                                <figure class="timeline-image">
-                                    <img src="{{ item.image }}" alt="{{ item.alt | escape }}" loading="lazy">
-                                </figure>
-                                <span class="timeline-zoom-button" aria-hidden="true">
-                                    {% include icon-zoom.html size="20" %}
+                                <span class="timeline-image">
+                                    <img src="{{ item.image }}" alt="{{ item.alt | escape }}"{% if item.width %} width="{{ item.width }}" height="{{ item.height }}"{% endif %} loading="lazy" decoding="async">
                                 </span>
+                                <span class="zoom-badge" aria-hidden="true">{% include icon-zoom.html size="20" %}</span>
                             </button>
                             <div class="timeline-text">
                                 <p>{{ item.text }}</p>
@@ -67,7 +65,9 @@ permalink: "/chisiamo.html"
                 </article>
                 {% endfor %}
             </div>
-        </section><!-- Call to Action -->
+        </section>
+
+        <!-- Call to Action -->
         <section class="cta-section">
             <div class="container">
                 <div class="cta-card">
@@ -83,10 +83,7 @@ permalink: "/chisiamo.html"
             </div>
         </section>
 
-        <!-- Modal for Expanded Image View -->
-{% include image-modal.html class="timeline-modal" modal_id="timelineModal" label_id="timelineModalLabel" title="Foto storica" image_id="modalTimelineImage" %}
-
+        {% include image-modal.html modal_id="timelineModal" title="Foto storica" %}
     </main>
 
 {% include timeline-scroll-script.html %}
-{% include image-modal-script.html modal_id="timelineModal" image_attribute="data-image" image_id="modalTimelineImage" label_id="timelineModalLabel" fallback_alt="Foto storica" %}

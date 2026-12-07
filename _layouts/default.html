@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+{% comment %}
+    I percorsi degli asset sono relativi per poter aprire il sito anche da file://.
+    Le pagine servite su URL arbitrari (es. la 404 di GitHub Pages) impostano
+    `absolute_urls: true` per usare percorsi dalla radice del sito.
+{% endcomment %}
+{% if page.absolute_urls %}{% assign root = site.baseurl | append: '/' %}{% else %}{% assign root = '' %}{% endif %}
 <html lang="{{ site.lang | default: 'it' }}">
 {% include head.html %}
 <body>
@@ -15,6 +21,17 @@
         (function () {
             "use strict";
 
+            const navbar = document.querySelector(".navbar");
+
+            if (navbar) {
+                const updateNavbar = function () {
+                    navbar.classList.toggle("scrolled", window.scrollY > 24);
+                };
+
+                updateNavbar();
+                window.addEventListener("scroll", updateNavbar, { passive: true });
+            }
+
             if (window.location.protocol === "file:") {
                 return;
             }
@@ -29,6 +46,6 @@
         })();
     </script>
     {% include bootstrap.html %}
-    <script src="js/privacy-consent.js"></script>
+    <script src="{{ root }}js/privacy-consent.js"></script>
 </body>
 </html>

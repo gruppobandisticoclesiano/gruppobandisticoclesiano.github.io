@@ -9,6 +9,8 @@ body {
     flex: 1 1 auto;
     min-height: 0;
     display: flex;
+    /* In colonna: la sezione cresce in altezza, non in larghezza, e mantiene i margini laterali */
+    flex-direction: column;
     background: var(--color-bg);
 }
 
@@ -48,7 +50,7 @@ body {
     content: '';
     width: 38px;
     height: 2px;
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+    background: var(--gradient-accent);
     border-radius: 999px;
 }
 
@@ -98,7 +100,7 @@ body {
 
 .not-found-btn-primary {
     color: var(--color-white);
-    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+    background: var(--gradient-accent);
     box-shadow: 0 12px 26px rgba(192, 52, 64, 0.34);
 }
 
