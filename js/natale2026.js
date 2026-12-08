@@ -1,6 +1,7 @@
 /* ============================================
    Natale 2026 - "Il pacchetto rosso"
-   Apertura del pacchetto, coriandoli e passaggio dalla foto al video.
+   Apertura del pacchetto, coriandoli e passaggio all'albero delle foto con la musica
+   (l'albero è in natale2026-albero.js).
    ============================================ */
 (function () {
     "use strict";
@@ -166,12 +167,13 @@
     /* ---------- Apertura del pacchetto ---------- */
 
     const gift = document.querySelector("[data-gift]");
-    const giftCard = document.querySelector("[data-gift-card]");
+    const giftBody = gift ? gift.querySelector(".gift-body") : null;
     const openButton = document.querySelector("[data-open]");
     const replayButton = document.querySelector("[data-replay]");
-    const videoFrame = document.querySelector("[data-video-frame]");
     const videoPlayer = document.querySelector("[data-video]");
     const giftHeading = document.querySelector("[data-gift-heading]");
+    const tree = document.querySelector("[data-tree]");
+    const albero = window.GBCAlbero || null;
     let isOpening = false;
 
     function rememberOpen(isOpen) {
@@ -198,43 +200,28 @@
         }
     }
 
-    // La foto uscita dal pacchetto si trasforma nel riquadro del video (tecnica FLIP).
-    function morphCardIntoVideo(firstRect) {
-        if (!firstRect || !videoFrame || typeof videoFrame.animate !== "function") {
+    // Il palco dell'albero riempie lo schermo: lo portiamo in vista.
+    function scrollToTree(smooth) {
+        if (!tree) {
             return;
         }
-
-        const lastRect = videoFrame.getBoundingClientRect();
-        if (!lastRect.width || !lastRect.height) {
-            return;
+        const top = tree.getBoundingClientRect().top + window.pageYOffset;
+        try {
+            window.scrollTo({ top: top, behavior: smooth ? "smooth" : "auto" });
+        } catch (error) {
+            window.scrollTo(0, top);
         }
-
-        const translateX = firstRect.left - lastRect.left;
-        const translateY = firstRect.top - lastRect.top;
-        const scaleX = firstRect.width / lastRect.width;
-        const scaleY = firstRect.height / lastRect.height;
-
-        videoFrame.animate([
-            {
-                transformOrigin: "0 0",
-                transform: "translate(" + translateX + "px, " + translateY + "px) scale(" + scaleX + ", " + scaleY + ")"
-            },
-            { transformOrigin: "0 0", transform: "none" }
-        ], {
-            duration: 900,
-            easing: "cubic-bezier(0.2, 0.9, 0.25, 1)"
-        });
     }
 
-    function revealGifts(cardRect) {
+    // Il pacchetto aperto passa dalla pagina al palco, dove resta sotto l'albero.
+    function revealTree(bodyRect) {
         root.classList.remove("is-gift-opening");
         root.classList.add("is-open");
-        if (cardRect) {
-            root.classList.add("is-revealing");
-        }
-        window.scrollTo(0, 0);
-        morphCardIntoVideo(cardRect);
         rememberOpen(true);
+        if (albero) {
+            albero.handover(bodyRect);
+        }
+        scrollToTree(Boolean(bodyRect) && !prefersReducedMotion());
         focusWithoutScroll(giftHeading);
     }
 
@@ -253,9 +240,13 @@
         }
 
         isOpening = true;
+        // La musica parte subito, dentro il tocco: è l'unico modo perché i telefoni la lascino suonare.
+        if (albero) {
+            albero.play();
+        }
 
-        if (!gift || !giftCard || prefersReducedMotion()) {
-            revealGifts(null);
+        if (!gift || prefersReducedMotion()) {
+            revealTree(null);
             isOpening = false;
             return;
         }
@@ -271,28 +262,23 @@
             .then(function () {
                 gift.classList.add("is-lid-off");
                 burstFromGift();
-                return wait(260);
+                return wait(620);
             })
             .then(function () {
-                gift.classList.add("is-card-out");
-                return wait(860);
-            })
-            .then(function () {
-                gift.classList.add("is-leaving");
-                return wait(240);
-            })
-            .then(function () {
-                revealGifts(giftCard.getBoundingClientRect());
+                revealTree(giftBody ? giftBody.getBoundingClientRect() : null);
                 isOpening = false;
             });
     }
 
     function closeGift() {
+        if (albero) {
+            albero.stop();
+        }
         // Ricaricare il player ferma il video, che altrimenti continuerebbe a suonare nascosto.
         if (videoPlayer) {
             videoPlayer.setAttribute("src", videoPlayer.getAttribute("src"));
         }
-        root.classList.remove("is-open", "is-revealing", "is-gift-opening");
+        root.classList.remove("is-open", "is-gift-opening");
         if (gift) {
             gift.className = "gift";
         }
@@ -311,5 +297,38 @@
 
     if (replayButton) {
         replayButton.addEventListener("click", closeGift);
+    }
+
+    // Fine dell'albero: il pulsante porta al video degli auguri, subito sotto, e lo avvia
+    // (sui telefoni che non lo permettono basta un tocco sul video).
+    const videoButton = document.querySelector("[data-tree-video]");
+    const videoHeading = document.querySelector("[data-video-heading]");
+    if (videoButton && videoHeading) {
+        videoButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            const frame = videoHeading.parentElement.getBoundingClientRect();
+            const top = frame.top + window.pageYOffset - Math.max(12, (window.innerHeight - frame.height) / 2);
+            try {
+                window.scrollTo({ top: top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+            } catch (error) {
+                window.scrollTo(0, top);
+            }
+            focusWithoutScroll(videoHeading);
+            if (videoPlayer && videoPlayer.contentWindow) {
+                window.setTimeout(function () {
+                    videoPlayer.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+                }, 600);
+            }
+        });
+    }
+
+    // Già aperto in questa sessione: l'albero completo, pronto da riascoltare.
+    if (albero) {
+        if (root.classList.contains("is-open")) {
+            albero.showStill();
+        } else {
+            const later = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 1200); };
+            window.addEventListener("load", function () { later(albero.preload); });
+        }
     }
 })();
