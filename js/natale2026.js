@@ -170,7 +170,6 @@
     const giftBody = gift ? gift.querySelector(".gift-body") : null;
     const openButton = document.querySelector("[data-open]");
     const replayButton = document.querySelector("[data-replay]");
-    const videoPlayer = document.querySelector("[data-video]");
     const giftHeading = document.querySelector("[data-gift-heading]");
     const tree = document.querySelector("[data-tree]");
     const albero = window.GBCAlbero || null;
@@ -200,7 +199,7 @@
         }
     }
 
-    // Il palco dell'albero riempie lo schermo: lo portiamo in vista.
+    // Il palco dell'albero riempie lo schermo: lo portiamo in vista (durante l'animazione è già in cima).
     function scrollToTree(smooth) {
         if (!tree) {
             return;
@@ -274,10 +273,6 @@
         if (albero) {
             albero.stop();
         }
-        // Ricaricare il player ferma il video, che altrimenti continuerebbe a suonare nascosto.
-        if (videoPlayer) {
-            videoPlayer.setAttribute("src", videoPlayer.getAttribute("src"));
-        }
         root.classList.remove("is-open", "is-gift-opening");
         if (gift) {
             gift.className = "gift";
@@ -297,29 +292,6 @@
 
     if (replayButton) {
         replayButton.addEventListener("click", closeGift);
-    }
-
-    // Fine dell'albero: il pulsante porta al video degli auguri, subito sotto, e lo avvia
-    // (sui telefoni che non lo permettono basta un tocco sul video).
-    const videoButton = document.querySelector("[data-tree-video]");
-    const videoHeading = document.querySelector("[data-video-heading]");
-    if (videoButton && videoHeading) {
-        videoButton.addEventListener("click", function (event) {
-            event.preventDefault();
-            const frame = videoHeading.parentElement.getBoundingClientRect();
-            const top = frame.top + window.pageYOffset - Math.max(12, (window.innerHeight - frame.height) / 2);
-            try {
-                window.scrollTo({ top: top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-            } catch (error) {
-                window.scrollTo(0, top);
-            }
-            focusWithoutScroll(videoHeading);
-            if (videoPlayer && videoPlayer.contentWindow) {
-                window.setTimeout(function () {
-                    videoPlayer.contentWindow.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
-                }, 600);
-            }
-        });
     }
 
     // Già aperto in questa sessione: l'albero completo, pronto da riascoltare.

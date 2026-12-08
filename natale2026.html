@@ -24,20 +24,19 @@ preload_fonts:
 # ---------------------------------------------------------------------------
 concert: "Concerto di Natale 2026"
 lead: "Abbiamo tenuto da parte un'ultima sorpresa"       # lasciare vuoto per nasconderlo
-sound_note: "Alza il volume: dentro c'è la musica della banda"   # sotto il pulsante, prima di aprire
+sound_note: "Alza il volume!"      # sotto il pulsante, prima di aprire
 # Albero delle foto sulla musica (foto e tempi in _data/natale2026_albero.json)
 tree:
   title: "La musica continua"
-  greeting: "Buon Natale da tutti noi!"
+  greeting: "Buon Natale da tutti noi!"                # alla fine prende il posto del titolo in alto
   music: "Jingle Bell Rock"
   credits: "J. Beal, J. Boothe · arr. Donald Furlano"
-  hint: "Tocca una foto per vederla"
-# Video degli auguri: alla fine dell'albero un pulsante porta al video, subito sotto.
-# Finché manca l'ID di YouTube, lo spazio si vede solo in prova (jekyll in locale), non sul sito.
+  played_by: "suona il Gruppo Bandistico Clesiano"     # nel lettore, sotto titolo e autori
+  hint: "Tocca una foto per ingrandirla"               # sul cartellino finale (apre la prima foto)
+# Video degli auguri: parte da solo alla fine del brano, poi resta appeso all'albero.
+# Il file si prepara con stampa/video/web/prep_web.py (video in stampa/video/auguri/); senza video l'albero finisce col brano.
 video:
-  youtube_id: ""
   title: "Gli auguri della banda"
-  caption: "Buon Natale da tutti noi!"
 ---
 {% assign root = page.root %}
 <script>
@@ -145,42 +144,44 @@ video:
 
         <!-- Contenuto del pacchetto: l'albero delle foto sulla musica -->
         {% assign albero = site.data.natale2026_albero %}
-        {% assign has_video = false %}
-        {% if page.video.youtube_id != "" %}{% assign has_video = true %}{% endif %}
-        {% assign show_video = has_video %}
-        {% if jekyll.environment == "development" %}{% assign show_video = true %}{% endif %}
         <section class="tree" data-tree aria-labelledby="tree-title">
             <h2 id="tree-title" class="visually-hidden" tabindex="-1" data-gift-heading>{{ page.tree.title }}</h2>
-            <div class="tree-stage{% if show_video %} has-video{% endif %}" data-tree-stage>
+            <div class="tree-stage{% if albero.video %} has-video{% endif %}" data-tree-stage>
                 <canvas class="tree-canvas" data-tree-canvas aria-hidden="true"></canvas>
+                <!-- In alto resta il titolo per tutta l'animazione; alla fine lascia il posto agli auguri. -->
                 <div class="tree-top" data-tree-top>
-                    <p class="tree-credit" aria-hidden="true">
-                        <span class="tree-credit-title">{{ page.tree.music }}</span>
-                        <span class="tree-credit-by">{{ page.tree.credits }}</span>
+                    <p class="tree-title{% if page.tree.greeting and page.tree.greeting != "" %} has-end{% endif %}" data-tree-title>
+                        <span class="tree-title-play" aria-hidden="true">
+                            <span class="tree-title-kicker"><span class="kicker-star">✦</span> {{ page.concert }} <span class="kicker-star">✦</span></span>
+                            <span class="tree-title-name">Il pacchetto <span class="tree-title-red">rosso</span></span>
+                        </span>
+                        {% if page.tree.greeting and page.tree.greeting != "" %}<span class="tree-title-end">{{ page.tree.greeting }}</span>{% endif %}
                     </p>
-                    <div class="tree-end">
-                        <p class="tree-greeting">{{ page.tree.greeting }}</p>
-                        <p class="tree-hint">{{ page.tree.hint }}</p>
-                    </div>
                 </div>
                 <ol class="tree-photos">
                     {% for photo in albero.photos %}
-                    {% capture anno %}{% if photo.year != "" %}, {{ photo.year }}{% endif %}{% endcapture %}
-                    <li><a href="{{ root }}{{ photo.full }}" data-tree-photo data-mid="{{ root }}{{ photo.mid }}" data-thumb="{{ root }}{{ photo.thumb }}" aria-label="Foto {{ forloop.index }} di {{ forloop.length }}{{ anno }}"><img src="{{ root }}{{ photo.thumb }}" width="{{ photo.w }}" height="{{ photo.h }}" alt="Il Gruppo Bandistico Clesiano, foto {{ forloop.index }} di {{ forloop.length }}{{ anno }}" loading="lazy" decoding="async"></a></li>
+                    <li><a href="{{ root }}{{ photo.full }}" data-tree-photo data-mid="{{ root }}{{ photo.mid }}" data-thumb="{{ root }}{{ photo.thumb }}" aria-label="Foto {{ forloop.index }} di {{ forloop.length }}"><img src="{{ root }}{{ photo.thumb }}" width="{{ photo.w }}" height="{{ photo.h }}" alt="Il Gruppo Bandistico Clesiano, foto {{ forloop.index }} di {{ forloop.length }}" loading="lazy" decoding="async"></a></li>
                     {% endfor %}
+                    {% if albero.video %}
+                    <li><a href="{{ root }}{{ albero.video.src }}" data-tree-photo data-tree-video-link data-mid="{{ root }}{{ albero.video.poster }}" data-thumb="{{ root }}{{ albero.video.thumb }}" aria-label="Video: {{ page.video.title }}"><img src="{{ root }}{{ albero.video.thumb }}" width="{{ albero.video.w }}" height="{{ albero.video.h }}" alt="Video: {{ page.video.title }}" loading="lazy" decoding="async"></a></li>
+                    {% endif %}
                 </ol>
                 <div class="tree-bottom" data-tree-bottom>
-                    {% if show_video %}
-                    <a class="tree-video-btn" href="#auguri" data-tree-video>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/></svg>
-                        <span>{{ page.video.title }}</span>
-                    </a>
-                    {% endif %}
+                    <!-- Alla fine: un piccolo cartellino appeso ai regali invita a guardare le foto (apre la prima). -->
+                    <button class="tree-tag" type="button" data-tree-tag>
+                        <svg class="tree-tag-string" width="30" height="78" viewBox="0 0 30 78" aria-hidden="true" focusable="false"><path d="M23 76C18 56 4 42 9 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        <span class="tree-tag-hole" aria-hidden="true"></span>
+                        <span class="tree-tag-text">{{ page.tree.hint }}</span>
+                    </button>
                     <div class="tree-player">
-                        <span class="tree-eq" data-tree-eq aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                        <span class="tree-now" aria-hidden="true">
-                            <span class="tree-now-title">{{ page.tree.music }}</span>
-                            <span class="tree-progress"><span data-tree-progress></span></span>
+                        <span class="tree-now">
+                            <span class="tree-now-head">
+                                <span class="tree-eq" data-tree-eq aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <span class="tree-now-title">{{ page.tree.music }}</span>
+                            </span>
+                            <span class="tree-now-by">{{ page.tree.credits }}</span>
+                            <span class="tree-now-band">{{ page.tree.played_by }}</span>
+                            <span class="tree-progress" aria-hidden="true"><span data-tree-progress></span></span>
                         </span>
                         <button class="tree-btn" type="button" data-tree-toggle data-state="pause" aria-label="Pausa">
                             <svg class="tree-btn-icon tree-btn-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
@@ -192,37 +193,15 @@ video:
                     </div>
                 </div>
             </div>
-            <p class="tree-caption">&#9834; {{ page.tree.music }} ({{ page.tree.credits }}), suonata dal {{ site.title }}</p>
+            <p class="tree-caption">&#9834; {{ page.tree.music }} ({{ page.tree.credits }}), {{ page.tree.played_by }}</p>
             <audio class="tree-audio" data-tree-audio src="{{ root }}{{ albero.audio }}" preload="none" controls></audio>
+            {% if albero.video %}
+            <!-- Il video si vede nel disegno dell'albero: l'elemento resta nascosto (senza JavaScript si vede col suo lettore). -->
+            <video class="tree-video" data-tree-video src="{{ root }}{{ albero.video.src }}" poster="{{ root }}{{ albero.video.poster }}" width="{{ albero.video.w }}" height="{{ albero.video.h }}" preload="none" playsinline webkit-playsinline controls title="{{ page.video.title | escape }}"></video>
+            {% endif %}
             <script type="application/json" id="albero-data">{{ albero | jsonify }}</script>
         </section>
 
-        {% if show_video %}
-        <div class="gifts" data-gifts>
-            <section class="gift-video" id="auguri" aria-labelledby="video-title">
-                <h2 id="video-title" class="section-title" tabindex="-1" data-video-heading>{{ page.video.title }}</h2>
-
-                <figure class="video-frame">
-                    <div class="video-screen">
-                        {% if has_video %}
-                        <iframe src="https://www.youtube-nocookie.com/embed/{{ page.video.youtube_id }}?rel=0&amp;playsinline=1&amp;enablejsapi=1"
-                            title="{{ page.video.title | escape }}" data-video loading="lazy"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        {% else %}
-                        <!-- Segnaposto visibile solo in prova (jekyll in locale): sul sito la sezione non c'è finché manca l'ID. -->
-                        <div class="video-placeholder">
-                            <span class="video-placeholder-play" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/></svg></span>
-                            <span class="video-placeholder-text">Qui andrà il video degli auguri</span>
-                            <span class="video-placeholder-note">Segnaposto visibile solo in prova: inserire video.youtube_id in natale2026.html</span>
-                        </div>
-                        {% endif %}
-                    </div>
-                    <figcaption class="video-caption">{{ page.video.caption }}</figcaption>
-                </figure>
-            </section>
-        </div>
-        {% endif %}
     </main>
 
     <footer class="foot">
@@ -256,6 +235,7 @@ video:
 <dialog class="lightbox" data-lightbox aria-label="Foto della banda">
     <figure class="lightbox-frame">
         <img data-lightbox-img alt="">
+        <video data-lightbox-video controls playsinline webkit-playsinline preload="none" hidden></video>
         <figcaption class="lightbox-bar">
             <button class="lightbox-btn" type="button" data-lightbox-prev aria-label="Foto precedente">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>

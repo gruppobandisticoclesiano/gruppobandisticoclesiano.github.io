@@ -1,16 +1,19 @@
 /* ============================================
    Natale 2026 - "Il pacchetto rosso": l'albero delle foto
    Quando il pacchetto si apre parte Jingle Bell Rock suonata dalla banda: l'albero
-   (disegnato come la locandina) spunta sul primo attacco e, due battute alla volta,
-   le foto della banda entrano in grande, dalle origini a oggi, con l'anno scritto sotto.
-   Ognuna resta ferma qualche secondo e poi vola al suo posto sull'albero, dove il nastro
-   senape la lega alle altre. Alla fine il nastro torna a chiudere il pacchetto e la stella
-   si accende: le foto restano cliccabili.
+   (disegnato come la locandina) spunta sul primo attacco e, a tempo di musica,
+   le foto della banda entrano in grande, dalle origini a oggi. Ognuna resta ferma
+   qualche secondo e poi vola al suo posto sull'albero, dove il nastro senape la lega
+   alle altre; solo dopo entra la successiva. Alla fine il nastro torna a chiudere il
+   pacchetto e la stella si accende. Se c'è il video degli auguri, entra mentre l'accordo
+   finale è tenuto, parte appena si chiude e alla fine si appende anche lui all'albero.
+   Foto e video restano cliccabili.
 
    Per chi guarda dal telefono: inquadratura sempre ferma (niente zoom né panoramiche),
    una sola cosa in movimento alla volta, movimenti brevi e morbidi. Con "riduci movimento"
    le foto si limitano a comparire e scomparire. Tutto è funzione del tempo dell'audio,
-   quindi pausa, ripresa e ridimensionamenti restano sincronizzati.
+   quindi pausa, ripresa e ridimensionamenti restano sincronizzati (durante il video
+   comanda il tempo del video). Mentre l'animazione va, la pagina resta ferma sul palco.
    ============================================ */
 (function () {
     "use strict";
@@ -35,6 +38,10 @@
     const toggle = section.querySelector("[data-tree-toggle]");
     const toggleLabel = section.querySelector("[data-tree-toggle-label]");
     const links = Array.from(section.querySelectorAll("[data-tree-photo]"));
+    const videoEl = section.querySelector("[data-tree-video]");
+    const titleEl = section.querySelector("[data-tree-title]");
+    const tagEl = section.querySelector("[data-tree-tag]");
+    const root = document.documentElement;
     const reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
     const C = {
@@ -243,8 +250,8 @@
                 bow: { at: [0.5, 0], size: 14, sw: 3, color: C.red, loops: [-150, -30], tails: [100, 80], tailLen: 18 } },
             { x: X(96), y: -70, w: 66, h: 70, fill: C.lime,
                 pattern: (b) => lattice(b, { cols: 4, rows: 5, half: true }, (x, y) => treeMotif(x, y, 9.5, C.green2)),
-                ribbons: [{ dir: "v", at: 0.5, w: 4, color: C.green }],
-                bow: { at: [0.5, 0], size: 17, sw: 3.4, color: C.green, loops: [-145, -35], tails: [104, 76], tailLen: 30, loopW: 9 } }
+                ribbons: [{ dir: "v", at: 0.5, w: 4, color: C.red }],
+                bow: { at: [0.5, 0], size: 17, sw: 3.4, color: C.red, loops: [-145, -35], tails: [104, 76], tailLen: 30, loopW: 9 } }
         ];
         const front = [
             { x: X(-96), y: -44, w: 58, h: 44, fill: C.green,
@@ -299,42 +306,62 @@
     // Misure delle stampe in "mm" (la foto ha area fissa), poi scalate in pixel dal layout.
     const HANG = 5.6;        // dal nodo del fiocco al bordo superiore della stampa
     const BORDER = 3.2;      // bordo di carta
-    const CAPTION = 12;      // margine inferiore, con l'anno scritto a mano
+    const BOTTOM = 5.6;      // margine inferiore della carta, appena più alto come nelle stampe
     const BOW_TOP = 3.5;     // quanto il fiocco (rimpicciolito) sporge sopra il nodo della foto in grande
     const SWING = rad(4.5);  // oscillazione quando la foto si appende
     const FLY = 0.85;        // durata del volo verso l'albero (come in prep_web.py)
 
+    // Il video degli auguri (se c'è) è l'ultima "stampa": entra dopo l'accordo finale e si appende per ultimo.
+    const VD = DATA.video && videoEl ? DATA.video : null;
+    const items = DATA.photos.concat(VD ? [Object.assign({ video: true }, VD)] : []);
+    const NP = DATA.photos.length;
+
     rnd = mulberry32(77);
-    const prints = DATA.photos.map(function (d, i) {
+    const prints = items.map(function (d, i) {
         const link = links[i];
-        const asp = clamp(d.w / d.h, 0.75, 1.75);
+        const video = Boolean(d.video);
+        const asp = clamp(d.w / d.h, video ? 0.5 : 0.75, video ? 2 : 1.75);
         const pw = 72 * Math.sqrt(asp), ph = 72 / Math.sqrt(asp);
-        const year = d.year || "";
-        const bm = year ? CAPTION : BORDER;
+        const bm = BOTTOM;
+        const thumbSrc = link ? link.getAttribute("data-thumb") : d.thumb;
+        const midSrc = link ? link.getAttribute("data-mid") : (video ? d.poster : d.mid);
         const p = {
-            i, d, asp, pw, ph, bm, year, tw: pw + 2 * BORDER, th: ph + BORDER + bm,
-            thumbSrc: link ? link.getAttribute("data-thumb") : d.thumb,
-            midSrc: link ? link.getAttribute("data-mid") : d.mid,
-            fullSrc: link ? link.getAttribute("href") : d.full,
+            i, d, video, asp, pw, ph, bm, tw: pw + 2 * BORDER, th: ph + BORDER + bm,
+            thumbSrc, midSrc,
+            fullSrc: video ? midSrc : (link ? link.getAttribute("href") : d.full),
+            videoSrc: video ? (link ? link.getAttribute("href") : d.src) : null,
             thumb: null, cardImg: null, sprite: null, card: null, link,
-            // Tempi: come una pila di stampe. La foto è già sotto quella che parte (la prima entra da sola),
-            // resta ferma fino al suo turno, poi vola sull'albero e si appende.
+            // Tempi: la foto entra quando la precedente è arrivata sull'albero (la prima entra da sola),
+            // resta ferma fino al suo turno, poi vola sull'albero e si appende. Una cosa alla volta.
             t0: d.t0, t1: d.t1,
-            in0: i === 0 ? d.t0 - 0.22 : d.t0 - 0.1, in1: i === 0 ? d.t0 + 0.42 : d.t0 + 0.2,
+            in0: i === 0 ? d.t0 - 0.22 : d.t0 + FLY - 0.12, in1: i === 0 ? d.t0 + 0.42 : d.t0 + FLY + 0.26,
             fly0: d.t1, land: d.t1 + FLY
         };
+        if (video) setVideoTimes(p, d.dur);
         const x = -p.tw / 2, y = HANG;
         p.outer = new Path2D(wobblyRect(x, y, p.tw, p.th, { j: 0.32, step: 30 }));
         p.inner = new Path2D(wobblyRect(x + BORDER, y + BORDER, pw, ph, { j: 0.14, r: 0.5, cj: 0.14, step: 30 }));
         p.bow = bow(0, 0, { size: 8.5, sw: 2.5, color: C.mustard, loops: [-162, -18], tails: [104, 76], tailLen: 6, loopW: 5.4 });
         p.tilt = rad(i % 2 ? 1.1 : -1.1);
         p.rest = rad((i % 2 ? 1 : -1) * R(0.8, 2.4));
-        // Ritaglio centrale per le foto molto larghe o molto alte.
-        const ia = d.w / d.h;
+        // Ritaglio centrale per le foto molto larghe o molto alte (il video resta intero).
+        const ia = video ? asp : d.w / d.h;
         p.crop = ia > asp ? { sx: (1 - asp / ia) / 2, sy: 0, sw: asp / ia, sh: 1 } : { sx: 0, sy: (1 - ia / asp) / 2, sw: 1, sh: ia / asp };
         return p;
     });
     const N = prints.length;
+    const V = VD ? prints[N - 1] : null;
+
+    // Tempi del video: entra durante l'accordo finale, parte quando l'accordo si chiude (fine del brano),
+    // alla fine torna la copertina e vola sull'albero. EV.end: da qui in poi l'animazione è finita.
+    function setVideoTimes(p, dur) {
+        p.dur = dur;
+        p.in0 = EV.videoIn; p.in1 = EV.videoIn + 0.5;
+        p.vStart = EV.musicEnd; p.vEnd = p.vStart + dur;
+        p.fly0 = p.vEnd + 0.75; p.land = p.fly0 + FLY;
+        EV.end = p.land + 0.25;
+    }
+    if (!VD) EV.end = EV.musicEnd;
 
     // Con "riduci movimento" la foto non vola: sparisce dal centro e compare sull'albero.
     const hangTime = (p) => state.rm ? p.fly0 + 0.25 : p.land;
@@ -384,13 +411,52 @@
         return { rows, total, m, gap };
     }
 
+    // Distanza verticale di un elemento dal riquadro della scena (ignora transform e translate).
+    function offsetIn(el, anc) {
+        let y = 0;
+        while (el && el !== anc) {
+            y += el.offsetTop;
+            el = el.offsetParent;
+        }
+        return y;
+    }
+
     function computeLayout(W, H) {
         // Schermi larghi: foto in grande a sinistra, albero a destra (nessuna sovrapposizione).
         const wide = W >= 640 && W / H >= 1.25;
         stage.classList.toggle("is-wide", wide);
+        // Misure delle bande con il lettore al suo posto (alla fine la banda in basso cambia forma).
+        const doneNow = stage.classList.contains("is-done");
+        if (doneNow) stage.classList.remove("is-done");
+        // offsetTop/offsetHeight: misure senza gli spostamenti (translate) della fine.
+        const titleTop = titleEl ? offsetIn(titleEl, stage) : 0;
+        const titleBottom = titleEl ? titleTop + titleEl.offsetHeight : 0;
+        let bandH = bottomBand ? bottomBand.offsetHeight : 64;
+        const topH = topBand ? topBand.offsetHeight : 70;
+        // Alla fine la banda in basso ha il cartellino e il titolo diventa gli auguri.
+        let bandDone = 0, endTop = titleTop, endH = titleBottom - titleTop;
+        if (bottomBand) {
+            stage.classList.add("is-done");
+            bandDone = bottomBand.offsetHeight;
+            if (titleEl) {
+                endTop = offsetIn(titleEl, stage);
+                endH = titleEl.offsetHeight;
+            }
+            stage.classList.remove("is-done");
+            // Il cartellino finale (inclinato, col laccio) deve stare nello stesso spazio del lettore.
+            if (!wide) bandH = Math.max(bandH, bandDone + 8);
+        }
+        if (doneNow) stage.classList.add("is-done");
+        // Schermi larghi, alla fine: auguri, cartellino e "Riascolta" si raccolgono al centro della colonna.
+        if (wide) {
+            const gap = 22;
+            const y0 = Math.max(endTop, (H - endH - gap - bandDone) / 2);
+            stage.style.setProperty("--end-title-y", Math.round(y0 - endTop) + "px");
+            stage.style.setProperty("--end-band-y", Math.round(y0 + endH + gap - (H - bandDone)) + "px");
+        }
         const colX = wide ? Math.round(W * 0.46) : 0;
-        const top = wide ? 26 : (topBand ? topBand.offsetHeight : 70);
-        const bottom = wide ? 22 : (bottomBand ? bottomBand.offsetHeight : 64);
+        const top = wide ? 26 : topH;
+        const bottom = wide ? 22 : bandH;
         const treeW = W - colX;
         const availW = treeW - 16, availH = H - top - bottom;
         const cx = colX + treeW / 2;
@@ -504,29 +570,39 @@
         const zs = Math.sign(z.pinX - cx) || 1;
         ribbon.push(sampleCubic([z.pinX, z.pinY], [z.pinX + zs * s * 0.5, z.pinY + s * 0.3],
             [cx + zs * gw * 0.9, lidTop - gw * 0.6], [cx, lidTop + 1]));
+        // Il nastro passa dal posto del video (vuoto fino alla fine) e scende al pacchetto.
+        const tp = EV.toPacket, tm = tp[0] + 0.42;
         ribbon.forEach(function (seg, i) {
             seg.p = i < N ? prints[i] : null;
-            if (!seg.p) { seg.t0 = EV.toPacket[0]; seg.t1 = EV.toPacket[1]; }
+            if (seg.p && seg.p.video) { seg.fixed = true; seg.t0 = tp[0]; seg.t1 = tm; }
+            if (!seg.p) { seg.fixed = true; seg.t0 = V ? tm - 0.04 : tp[0]; seg.t1 = tp[1]; }
         });
 
         // Dove stanno le foto in grande.
+        const mt = Math.max(titleBottom + 16, H * 0.08), mb = bandH + 14;
         const show = wide
-            ? { cx: colX / 2 + 4, cy: H * 0.5 + 6, maxW: colX - 56, maxH: H - 2 * clamp(H * 0.13, 70, 130) }
+            ? { cx: colX / 2 + 4, cy: (mt + H - mb) / 2, maxW: colX - 56, maxH: H - mt - mb }
             : { cx: W / 2, cy: top + availH * 0.47, maxW: Math.min(W - 32, 940), maxH: availH * 0.62 };
+        // Il video degli auguri: più grande, al centro del palco (l'albero è completo, dietro; il lettore sparisce).
+        const showV = wide
+            ? { cx: W / 2, cy: H * 0.5, maxW: Math.min(W * 0.72, 1120), maxH: H - 2 * Math.max(mt - 4, 40) }
+            : { cx: W / 2, cy: top + availH * 0.5, maxW: Math.min(W - 20, 940), maxH: availH * 0.86 };
 
         layoutKey++;
         return {
-            W, H, top, bottom, wide, s, m, box, tiers: tierShapes, gifts, giftUnit: g, trunk, star, ribbon, ribW, show,
+            W, H, top, bottom, wide, s, m, box, tiers: tierShapes, gifts, giftUnit: g, trunk, star, ribbon, ribW, show, showV,
             packet: { cx, floorY, gw, bodyW, bodyH }, rows: res.rows, key: layoutKey
         };
     }
 
     // Scala (px per mm) e posizione del nodo del fiocco della foto in grande.
     function cardScale(p) {
-        return Math.min(L.show.maxW / p.tw, L.show.maxH / (BOW_TOP + HANG + p.th));
+        const a = p.video ? L.showV : L.show;
+        return Math.min(a.maxW / p.tw, a.maxH / (BOW_TOP + HANG + p.th));
     }
     function cardPin(p, S) {
-        return [L.show.cx, L.show.cy - (HANG + p.th - BOW_TOP) / 2 * S];
+        const a = p.video ? L.showV : L.show;
+        return [a.cx, a.cy - (HANG + p.th - BOW_TOP) / 2 * S];
     }
 
     function sampleCubic(p0, p1, p2, p3) {
@@ -560,8 +636,6 @@
     /* ---------- livelli pre-disegnati ---------- */
 
     let treeLayer = null;
-    let fontReady = false;
-    const YEAR_FONT = "'Playfair Display', Georgia, 'Times New Roman', serif";
 
     function offscreen(w, h) {
         const c = document.createElement("canvas");
@@ -606,9 +680,9 @@
         treeLayer = o.c;
     }
 
-    // Disegna la stampa in coordinate locali (mm, origine nel nodo del fiocco):
-    // ombra, carta, foto, anno scritto sotto, fiocco. "px" = pixel CSS per mm.
-    function drawPrintShape(g, p, img, px, shadow) {
+    // Disegna la stampa in coordinate locali (mm, origine nel nodo del fiocco): ombra, carta, foto
+    // (per il video la copertina con il simbolo "play").
+    function drawPrintShape(g, p, img, shadow) {
         g.save();
         if (shadow) {
             g.shadowColor = "rgba(10, 30, 20, " + shadow.a + ")";
@@ -625,13 +699,30 @@
         } else {
             g.fillStyle = "#e9dfca"; g.fill(p.inner);
         }
-        const fs = p.bm * 0.5;
-        if (p.year && fs * px >= 9) {
-            g.fillStyle = C.redText;
-            g.font = "italic 700 " + f(fs) + "px " + YEAR_FONT;
-            g.textAlign = "center"; g.textBaseline = "middle";
-            g.fillText(p.year, 0, HANG + BORDER + p.ph + p.bm * 0.5);
-        }
+        if (p.video) drawPlayBadge(g, p, 1);
+    }
+
+    function drawPlayBadge(g, p, alpha) {
+        const r = Math.min(p.pw, p.ph) * 0.15, cy = HANG + BORDER + p.ph / 2;
+        g.save();
+        g.globalAlpha *= alpha;
+        g.fillStyle = "rgba(14, 74, 55, 0.82)";
+        g.beginPath(); g.arc(0, cy, r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = C.card;
+        g.beginPath(); g.moveTo(-r * 0.32, cy - r * 0.48); g.lineTo(r * 0.52, cy); g.lineTo(-r * 0.32, cy + r * 0.48); g.closePath(); g.fill();
+        g.restore();
+    }
+
+    // Fotogramma del video dentro la stampa in grande (coordinate in mm, come sopra).
+    function drawVideoFrame(g, p, alpha) {
+        if (!videoEl || videoEl.readyState < 2 || alpha <= 0) return;
+        g.save();
+        g.globalAlpha *= alpha;
+        g.clip(p.inner);
+        try {
+            g.drawImage(videoEl, -p.pw / 2 - 0.3, HANG + BORDER - 0.3, p.pw + 0.6, p.ph + 0.6);
+        } catch (error) { /* fotogramma non ancora pronto */ }
+        g.restore();
     }
 
     // Fiocco disegnato a parte: in proporzione è più piccolo quando la foto è in grande
@@ -653,7 +744,7 @@
         const o = offscreen(w * m, h * m);
         o.g.scale(m, m);
         o.g.translate(padX + p.tw / 2, padTop);
-        drawPrintShape(o.g, p, p.thumb, m, { blur: 3.4 * m, oy: 1.8 * m, a: 0.34 });
+        drawPrintShape(o.g, p, p.thumb, { blur: 3.4 * m, oy: 1.8 * m, a: 0.34 });
         p.sprite = { c: o.c, x: -(padX + p.tw / 2) * m, y: -padTop * m, w: w * m, h: h * m };
     }
 
@@ -667,13 +758,13 @@
         const o = offscreen(w, h);
         o.g.translate(padX + p.tw * S / 2, padTop);
         o.g.scale(S, S);
-        drawPrintShape(o.g, p, img, S, { blur: 22, oy: 10, a: 0.3 });
-        p.card = { c: o.c, x: -(padX + p.tw * S / 2), y: -padTop, w, h, S, img, key: L.key, font: fontReady };
+        drawPrintShape(o.g, p, img, { blur: 22, oy: 10, a: 0.3 });
+        p.card = { c: o.c, x: -(padX + p.tw * S / 2), y: -padTop, w, h, S, img, key: L.key };
     }
 
     function cardFresh(p) {
         const c = p.card;
-        return c && c.key === L.key && c.img === (p.cardImg || p.thumb) && c.font === fontReady;
+        return c && c.key === L.key && c.img === (p.cardImg || p.thumb);
     }
 
     /* ---------- disegno della scena al tempo t ---------- */
@@ -784,7 +875,8 @@
         return p.rest - SWING * Math.exp(-u / 0.3) * Math.cos(2 * Math.PI * 1.6 * u);
     }
 
-    function drawSprite(g, p, scale) {
+    // vAlpha: quanto si vede il fotogramma del video al posto della copertina (solo per il video).
+    function drawSprite(g, p, scale, vAlpha) {
         g.save();
         if (scale > L.m * 2.2 && p.card) {
             const k = scale / p.card.S;
@@ -796,9 +888,12 @@
             g.drawImage(p.sprite.c, p.sprite.x, p.sprite.y, p.sprite.w, p.sprite.h);
         } else {
             g.scale(scale, scale);
-            drawPrintShape(g, p, p.thumb, scale, null);
+            drawPrintShape(g, p, p.thumb, null);
         }
         g.restore();
+        if (vAlpha > 0) {
+            g.save(); g.scale(scale, scale); drawVideoFrame(g, p, vAlpha); g.restore();
+        }
         drawBow(g, p, scale);
     }
 
@@ -818,10 +913,10 @@
     }
 
     // La foto in grande: entra, resta ferma, poi vola al suo posto sull'albero.
-    // Dall'ultima alla prima: quella che parte resta sopra la successiva, che aspetta sotto.
+    // La successiva entra quando la precedente è già arrivata (e le si disegna sopra).
     function drawCards(g, t) {
         const rm = state.rm;
-        for (let k = N - 1; k >= 0; k--) {
+        for (let k = 0; k < N; k++) {
             const p = prints[k];
             if (t < p.in0 || t >= (rm ? p.fly0 + 0.45 : p.land)) continue;
             if (!cardFresh(p)) buildCard(p);
@@ -830,8 +925,8 @@
             let x = A[0], y = A[1], sc = S, ang = p.tilt, alpha = 1;
             if (t < p.in1) {
                 const e = easeOut(prog(t, p.in0, p.in1));
-                alpha = clamp((t - p.in0) / (p.i === 0 ? 0.3 : p.in1 - p.in0));
-                if (!rm && p.i === 0) {
+                alpha = clamp((t - p.in0) / (p.i === 0 ? 0.3 : (p.in1 - p.in0) * 0.7));
+                if (!rm) {
                     y -= (1 - e) * clamp(S * 4, 8, 18);
                     ang = p.tilt + (1 - e) * rad(p.i % 2 ? -1.6 : 1.6);
                 }
@@ -851,11 +946,13 @@
                 }
             }
             if (alpha <= 0) continue;
+            // Video: i fotogrammi dalla partenza alla fine, poi torna la copertina prima del volo.
+            const vAlpha = p.video && state.vOn && t >= p.vStart ? 1 - prog(t, p.vEnd, p.vEnd + 0.35) : 0;
             g.save();
             g.globalAlpha = alpha;
             g.translate(x, y);
             g.rotate(ang);
-            drawSprite(g, p, sc);
+            drawSprite(g, p, sc, vAlpha);
             g.restore();
         }
     }
@@ -864,7 +961,7 @@
         const rm = state.rm;
         for (const seg of L.ribbon) {
             let t0 = seg.t0, t1 = seg.t1;
-            if (seg.p) {
+            if (seg.p && !seg.fixed) {
                 if (rm) { t0 = hangTime(seg.p); t1 = t0 + 0.45; } else { t0 = seg.p.land - 0.5; t1 = seg.p.land + 0.02; }
             }
             const u = prog(t, t0, t1);
@@ -980,11 +1077,23 @@
         wallStart: 0, wallPausedAt: null,
         endedAt: null, still: 0,
         closedPacket: false,
+        // Video degli auguri: partito, finito (istante), ultimi tempi letti.
+        vOn: false, vEndedAt: null, lastVA: -1, lastVP: 0, lastVT: 0,
         running: false, raf: 0, uiKey: "", debug: false
     };
 
     function sceneTime(now) {
         if (state.mode === "still") return state.still;
+        if (state.vOn) {
+            // Durante il video comanda il suo tempo (fermo se si ferma o carica).
+            if (state.vEndedAt !== null) return V.vEnd + (now - state.vEndedAt) / 1000;
+            const a = videoEl.currentTime || 0;
+            if (videoEl.paused || videoEl.readyState < 3) { state.lastVT = V.vStart + a; state.lastVA = a; state.lastVP = now; return state.lastVT; }
+            if (a !== state.lastVA) { state.lastVA = a; state.lastVP = now; }
+            const tv = Math.max(state.lastVT, V.vStart + a + Math.min(0.25, (now - state.lastVP) / 1000));
+            state.lastVT = Math.min(tv, V.vEnd);
+            return state.lastVT;
+        }
         if (state.mode === "wall") {
             const ref = state.wallPausedAt !== null ? state.wallPausedAt : now;
             return (ref - state.wallStart) / 1000;
@@ -1001,14 +1110,17 @@
 
     function updateUI(t) {
         const still = state.mode === "still" && !state.debug;
-        const done = still || t >= EV.musicEnd;
-        const key = [t >= EV.creditIn && t < EV.creditOut, t >= EV.finalChord + 0.1, done,
-            prints.reduce((n, p) => n + (t >= hangTime(p) ? 1 : 0), 0)].join("|");
+        const done = still || t >= EV.end;
+        // Il saluto: con il video arriva quando il video si è appeso all'albero, senza video sull'accordo finale.
+        const final = still || (V ? t >= hangTime(V) : t >= EV.finalChord + 0.1);
+        // Da quando entra il video degli auguri il lettore audio si fa da parte.
+        const inVideo = Boolean(V) && !still && t >= V.in0 && !done;
+        const key = [final, done, inVideo, prints.reduce((n, p) => n + (t >= hangTime(p) ? 1 : 0), 0)].join("|");
         if (key === state.uiKey) return;
         state.uiKey = key;
-        stage.classList.toggle("is-credit", t >= EV.creditIn && t < EV.creditOut);
-        stage.classList.toggle("is-final", t >= EV.finalChord + 0.1 || still);
+        stage.classList.toggle("is-final", final);
         stage.classList.toggle("is-done", done);
+        stage.classList.toggle("is-video", inVideo);
         prints.forEach(function (p) {
             if (!p.link) return;
             const on = t >= hangTime(p) || still;
@@ -1024,13 +1136,41 @@
         if (!toggle) return;
         let s = "replay";
         const audioOn = audio && (state.mode === "audio" || state.mode === "still") && state.endedAt === null && !audio.ended;
-        if (state.mode === "audio" && audioOn) s = audio.paused ? "play" : "pause";
+        if (state.vOn) {
+            // Video: pausa e ripresa; se il browser l'ha fatto partire muto, il pulsante offre l'audio.
+            if (state.vEndedAt === null && !videoEl.ended) s = videoEl.paused ? "play" : videoEl.muted ? "unmute" : "pause";
+        }
+        else if (state.mode === "audio" && audioOn) s = audio.paused ? "play" : "pause";
         else if (state.mode === "still" && audioOn && !audio.paused) s = "pause";
         else if (state.mode === "wall" && sceneTime(performance.now()) < EV.musicEnd - 1) s = "unmute";
         toggle.setAttribute("data-state", s);
+        // Video fermo o muto: il lettore torna visibile per il tocco che serve.
+        stage.classList.toggle("needs-tap", state.vOn && (s === "play" || s === "unmute"));
         toggle.setAttribute("aria-label", LABELS[s]);
         if (toggleLabel) toggleLabel.textContent = LABELS[s];
         stage.classList.toggle("is-muted", s === "unmute");
+        syncLock();
+    }
+
+    /* ---------- pagina ferma sul palco mentre l'animazione va ---------- */
+
+    // Durante l'animazione si nascondono intestazione e piè di pagina e lo scorrimento si blocca:
+    // tutto in una schermata. In pausa e alla fine la pagina torna a scorrere (fino al piè di pagina).
+    let locked = false;
+    function isPaused() {
+        if (state.vOn) return state.vEndedAt === null && videoEl.paused;
+        return state.mode === "audio" && audio.paused && state.endedAt === null;
+    }
+    function syncLock() {
+        const t = state.running ? sceneTime(performance.now()) : 0;
+        const on = state.running && (state.mode === "audio" || state.mode === "wall") && !state.debug &&
+            root.classList.contains("is-open") && !isPaused() && t < EV.end;
+        if (on === locked) return;
+        locked = on;
+        root.classList.toggle("tree-lock", on);
+        // Il palco resta fermo dov'è: in cima allo schermo.
+        const top = on ? 0 : section.getBoundingClientRect().top + window.pageYOffset;
+        window.scrollTo(0, top);
     }
 
     // Equalizzatore a tempo di musica e avanzamento del brano.
@@ -1046,15 +1186,19 @@
     }
 
     function updateMeters(t) {
-        if (progressBar) progressBar.style.transform = "scaleX(" + clamp(t / EV.musicEnd).toFixed(4) + ")";
+        const inVideo = V && t >= V.vStart;
+        const done = inVideo ? (t - V.vStart) / V.dur : t / EV.musicEnd;
+        if (progressBar) progressBar.style.transform = "scaleX(" + clamp(done).toFixed(4) + ")";
         if (!eqBars.length) return;
-        const live = state.mode === "audio" && !audio.paused && state.endedAt === null && !state.rm;
-        const b = live ? beatAt(t) : -1;
+        const live = !state.rm && (state.vOn ? state.vEndedAt === null && !videoEl.paused && !videoEl.muted
+            : state.mode === "audio" && !audio.paused && state.endedAt === null);
+        // Nel video non c'è un tempo di musica: un battito tranquillo.
+        const b = !live ? -1 : inVideo ? (t - V.vStart) * 1.6 + 400 : beatAt(t);
         const fr = (x) => x - Math.floor(x);
         const pulse = (x) => 0.25 + 0.75 * Math.exp(-5 * fr(x));
         eqBars.forEach(function (el, k) {
             let h = EQ_REST[k];
-            if (b >= 0 && t < EV.finalChord + 1.5) {
+            if (b >= 0 && (inVideo || t < EV.finalChord + 1.5)) {
                 h = [pulse(b), 0.2 + 0.7 * pulse(b * 2 + 0.5), pulse(b + 0.5), 0.3 + 0.7 * pulse(b / 2)][k];
             }
             el.style.transform = "scaleY(" + h.toFixed(3) + ")";
@@ -1064,14 +1208,17 @@
     function frame(now) {
         state.raf = 0;
         if (!state.running) return;
-        const t = sceneTime(now);
+        let t = sceneTime(now);
+        // Fine del brano: parte il video degli auguri.
+        if (V && !state.vOn && (state.mode === "audio" || state.mode === "wall") && t >= V.vStart) { startVideo(); t = sceneTime(now); }
         render(t, now);
         updateUI(t);
         updateMeters(t);
         prepareCards(t);
+        syncLock();
         // Fermi e senza animazioni in corso: niente ridisegni inutili.
-        const idle = state.mode === "still" || ((state.mode === "audio" && audio.paused && state.endedAt === null) ||
-            (state.endedAt !== null && t > EV.musicEnd + 3)) && !handover;
+        const over = (state.endedAt !== null || state.vEndedAt !== null || state.mode === "wall") && t > EV.end + 3;
+        const idle = (state.mode === "still" || isPaused() || over) && !handover;
         if (!idle) state.raf = window.requestAnimationFrame(frame);
     }
 
@@ -1139,16 +1286,16 @@
 
     function loadAll() {
         preload();
-        if (!cardsLoading) cardsLoading = loadCards(2).then(function () { return loadCards(N); });
+        if (!cardsLoading) {
+            cardsLoading = loadCards(2).then(function () { return loadCards(N); }).then(function () {
+                // Foto pronte: ora si scarica il video degli auguri, così alla fine parte senza attese.
+                if (videoEl && videoEl.preload !== "auto") {
+                    videoEl.preload = "auto";
+                    if (videoEl.readyState === 0 && videoEl.networkState !== 2) videoEl.load();
+                }
+            });
+        }
         return cardsLoading;
-    }
-
-    if (document.fonts && document.fonts.load) {
-        document.fonts.load("italic 700 40px 'Playfair Display'").then(function () {
-            fontReady = true;
-            if (L) prints.forEach(buildSprite);
-            kick();
-        }, function () { /* resta il carattere di riserva */ });
     }
 
     /* ---------- dimensioni ---------- */
@@ -1209,6 +1356,11 @@
 
     function playFromStart() {
         state.endedAt = null; state.lastT = 0; state.lastA = -1;
+        resetVideo();
+        if (videoEl) {
+            // Dentro il tocco: così anche Safari lascerà partire il video con l'audio, alla fine.
+            try { videoEl.load(); } catch (error) { /* niente */ }
+        }
         state.closedPacket = false;
         state.rm = prefersReducedMotion();
         state.debug = false;
@@ -1227,6 +1379,54 @@
         }
         stage.classList.add("is-playing");
         startLoop();
+    }
+
+    /* ---------- video degli auguri ---------- */
+
+    function resetVideo() {
+        state.vOn = false; state.vEndedAt = null; state.lastVA = -1; state.lastVT = 0;
+        if (videoEl && !videoEl.paused) videoEl.pause();
+    }
+
+    // Prova con l'audio; se il browser non vuole, parte muto e il pulsante offre "Attiva l'audio";
+    // se non parte neanche muto, il pulsante diventa "Riprendi".
+    function playVideo() {
+        const p = videoEl.play();
+        if (!p || !p.catch) return;
+        p.catch(function (error) {
+            if (!state.vOn || !error || error.name !== "NotAllowedError" || videoEl.muted) { setToggle(); return; }
+            videoEl.muted = true;
+            const q = videoEl.play();
+            if (q && q.catch) q.catch(function () { setToggle(); });
+        });
+    }
+
+    function startVideo() {
+        state.vOn = true; state.vEndedAt = null; state.lastVA = -1; state.lastVT = V.vStart; state.lastVP = performance.now();
+        state.uiKey = "";
+        try { if (videoEl.currentTime > 0) videoEl.currentTime = 0; } catch (error) { /* niente */ }
+        videoEl.muted = false;
+        playVideo();
+        setToggle();
+    }
+
+    if (videoEl) {
+        videoEl.removeAttribute("controls");
+        videoEl.addEventListener("loadedmetadata", function () {
+            // La durata vera del file comanda i tempi della fine.
+            if (V && isFinite(videoEl.duration) && videoEl.duration > 0 && Math.abs(videoEl.duration - V.dur) > 0.05) {
+                setVideoTimes(V, videoEl.duration);
+                state.uiKey = "";
+            }
+        });
+        videoEl.addEventListener("ended", function () {
+            if (state.vOn && state.vEndedAt === null) { state.vEndedAt = performance.now(); kick(); setToggle(); }
+        });
+        ["play", "pause", "playing", "volumechange", "canplay"].forEach(function (name) {
+            videoEl.addEventListener(name, function () { state.uiKey = ""; kick(); setToggle(); });
+        });
+        videoEl.addEventListener("waiting", function () { if (state.vOn) stage.classList.add("is-waiting"); });
+        videoEl.addEventListener("playing", function () { stage.classList.remove("is-waiting"); });
     }
 
     // Senza audio (riproduzione rifiutata): riparte la musica dal punto in cui è l'animazione.
@@ -1256,6 +1456,12 @@
         toggle.addEventListener("click", function () {
             const s = toggle.getAttribute("data-state");
             if (s === "replay") { playFromStart(); return; }
+            if (state.vOn) {
+                if (s === "unmute") { videoEl.muted = false; if (videoEl.paused) playVideo(); }
+                else if (s === "play") playVideo();
+                else videoEl.pause();
+                return;
+            }
             if (s === "unmute") { unmute(); return; }
             if (state.mode === "audio" || state.mode === "still") {
                 if (audio.paused) audio.play(); else audio.pause();
@@ -1267,17 +1473,55 @@
 
     const box = document.querySelector("[data-lightbox]");
     const boxImg = box ? box.querySelector("[data-lightbox-img]") : null;
+    const boxVideo = box ? box.querySelector("[data-lightbox-video]") : null;
     const boxCount = box ? box.querySelector("[data-lightbox-count]") : null;
     let current = 0, lastLink = null;
+
+    // Foto e video (in fondo) nello stesso visore; il video parte al tocco, con i suoi comandi.
+    // Foto nel visore: subito una versione già caricata per l'albero (mai la foto di prima),
+    // poi quella grande appena pronta. Lo spazio è sempre quello della foto grande, così non salta.
+    let boxToken = 0;
+    function setBoxImage(p, alt) {
+        const token = ++boxToken;
+        const w = p.d.w, h = p.d.h;
+        boxImg.style.aspectRatio = w + " / " + h;
+        boxImg.style.width = "min(" + w + "px, calc(100vw - 36px), calc((100vh - 150px) * " + (w / h).toFixed(4) + "))";
+        boxImg.style.width = "min(" + w + "px, calc(100vw - 36px), calc((100svh - 150px) * " + (w / h).toFixed(4) + "))";
+        boxImg.alt = alt;
+        const full = new URL(p.fullSrc, document.baseURI).href;
+        const quick = [p.cardImg, p.thumb].find(function (img) { return img && img.naturalWidth; });
+        if (quick) boxImg.src = quick.src;
+        else boxImg.removeAttribute("src");
+        if (quick && quick.src === full) return;
+        loadImage(p.fullSrc).then(function (img) {
+            if (img && token === boxToken) boxImg.src = img.src;
+        });
+    }
 
     function showPhoto(i) {
         current = (i + N) % N;
         const p = prints[current];
-        boxImg.src = p.fullSrc;
-        boxImg.alt = p.link ? p.link.getAttribute("aria-label") : "";
-        if (boxCount) boxCount.textContent = (p.year ? p.year + " · " : "") + (current + 1) + " / " + N;
+        const label = p.link ? p.link.getAttribute("aria-label") : "";
+        if (boxVideo) {
+            if (!p.video) boxVideo.pause();
+            boxVideo.hidden = !p.video;
+        }
+        boxImg.hidden = Boolean(p.video && boxVideo);
+        if (p.video && boxVideo) {
+            if (boxVideo.getAttribute("src") !== p.videoSrc) {
+                boxVideo.setAttribute("src", p.videoSrc);
+                boxVideo.setAttribute("poster", p.fullSrc);
+            }
+            boxVideo.setAttribute("aria-label", label);
+            const q = boxVideo.play();
+            if (q && q.catch) q.catch(function () { /* parte con il suo pulsante */ });
+            if (boxCount) boxCount.textContent = (videoEl && videoEl.getAttribute("title")) || label;
+        } else {
+            setBoxImage(p, label);
+            if (boxCount) boxCount.textContent = (current + 1) + " / " + NP;
+        }
         // Precarica le vicine.
-        [current + 1, current - 1].forEach(function (k) { const q = prints[(k + N) % N]; if (q) loadImage(q.fullSrc); });
+        [current + 1, current - 1].forEach(function (k) { const q = prints[(k + N) % N]; if (q && !q.video) loadImage(q.fullSrc); });
     }
 
     if (box && boxImg && typeof box.showModal === "function") {
@@ -1289,6 +1533,13 @@
                 box.showModal();
             });
         });
+        if (tagEl) {
+            tagEl.addEventListener("click", function () {
+                lastLink = tagEl;
+                showPhoto(0);
+                box.showModal();
+            });
+        }
         box.querySelector("[data-lightbox-close]").addEventListener("click", function () { box.close(); });
         box.querySelector("[data-lightbox-prev]").addEventListener("click", function () { showPhoto(current - 1); });
         box.querySelector("[data-lightbox-next]").addEventListener("click", function () { showPhoto(current + 1); });
@@ -1297,10 +1548,16 @@
             if (event.key === "ArrowLeft") { event.preventDefault(); showPhoto(current - 1); }
             if (event.key === "ArrowRight") { event.preventDefault(); showPhoto(current + 1); }
         });
-        box.addEventListener("close", function () { if (lastLink) lastLink.focus({ preventScroll: true }); });
+        box.addEventListener("close", function () {
+            if (boxVideo) boxVideo.pause();
+            if (lastLink) lastLink.focus({ preventScroll: true });
+        });
         // Scorrimento col dito.
         let sx = null, sy = null;
-        box.addEventListener("pointerdown", function (event) { sx = event.clientX; sy = event.clientY; });
+        box.addEventListener("pointerdown", function (event) {
+            if (event.target === boxVideo) { sx = null; return; }
+            sx = event.clientX; sy = event.clientY;
+        });
         box.addEventListener("pointerup", function (event) {
             if (sx === null) return;
             const dx = event.clientX - sx, dy = event.clientY - sy;
@@ -1318,6 +1575,7 @@
         // Il pacchetto della pagina passa al palco: parte dal rettangolo indicato (coordinate della finestra).
         handover: function (rect) {
             startLoop();
+            syncLock();
             if (!rect || !L || state.rm) return;
             const c = canvas.getBoundingClientRect();
             const gw = rect.width / 0.88;
@@ -1327,18 +1585,21 @@
         // Pacchetto già aperto in questa sessione: albero completo, musica ferma.
         showStill: function () {
             preload(); loadThumbs();
-            state.mode = "still"; state.still = EV.musicEnd + 1; state.closedPacket = true; state.rm = prefersReducedMotion();
+            state.mode = "still"; state.still = EV.end + 1; state.closedPacket = true; state.rm = prefersReducedMotion();
             startLoop();
             state.uiKey = ""; kick();
         },
         stop: function () {
             if (audio) { audio.pause(); try { audio.currentTime = 0; } catch (error) { /* niente */ } }
+            resetVideo();
             state.mode = "off"; state.running = false; state.endedAt = null; handover = null;
             if (state.raf) { window.cancelAnimationFrame(state.raf); state.raf = 0; }
-            stage.classList.remove("is-playing", "is-credit", "is-final", "is-done", "is-muted");
+            stage.classList.remove("is-playing", "is-final", "is-done", "is-muted", "is-video", "is-waiting", "needs-tap");
+            syncLock();
         },
         // Per le prove: scena ferma al tempo t (rm = movimento ridotto).
         debugAt: function (t, rm) {
+            resetVideo();
             state.mode = "still"; state.still = t; state.closedPacket = t >= EV.bow + 0.4; state.debug = true; state.rm = Boolean(rm);
             if (!L) resize();
             state.running = true; state.uiKey = "";
@@ -1346,9 +1607,14 @@
         },
         debugReady: function () {
             loadAll(); loadThumbs();
-            return Promise.all([thumbsLoading, cardsLoading]).then(function () {
-                return document.fonts && document.fonts.ready;
-            });
+            return Promise.all([thumbsLoading, cardsLoading]);
+        },
+        // Per le prove: salta a t secondi del brano mentre suona (serve un server che accetti i salti).
+        debugSeek: function (t) { if (audio) audio.currentTime = t; state.lastT = 0; state.lastA = -1; },
+        debugState: function () {
+            return { t: sceneTime(performance.now()), vOn: state.vOn, vEnded: state.vEndedAt !== null, mode: state.mode,
+                vTime: videoEl ? videoEl.currentTime : null, vPaused: videoEl ? videoEl.paused : null, vMuted: videoEl ? videoEl.muted : null,
+                lock: locked, toggle: toggle ? toggle.getAttribute("data-state") : null, end: EV.end };
         },
         info: function () {
             if (!L) return null;

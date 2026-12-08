@@ -8,15 +8,14 @@
    2.905
   ],
   "star": 3.323,
-  "creditIn": 2.905,
-  "creditOut": 15.281,
-  "toPacket": [
-   111.29,
-   112.09
-  ],
-  "lid": 112.178,
-  "bow": 113.107,
   "finalChord": 114.5,
+  "toPacket": [
+   114.471,
+   115.271
+  ],
+  "lid": 115.361,
+  "bow": 116.291,
+  "videoIn": 117.1,
   "musicEnd": 119.304
  },
  "bars": [
@@ -91,9 +90,8 @@
    "full": "images/natale2026/albero/01.webp",
    "mid": "images/natale2026/albero/01-m.webp",
    "thumb": "images/natale2026/albero/01-t.webp",
-   "w": 1600,
-   "h": 1195,
-   "year": "Gli inizi",
+   "w": 1280,
+   "h": 960,
    "t0": 4.646,
    "t1": 7.711
   },
@@ -102,9 +100,8 @@
    "full": "images/natale2026/albero/02.webp",
    "mid": "images/natale2026/albero/02-m.webp",
    "thumb": "images/natale2026/albero/02-t.webp",
-   "w": 1600,
-   "h": 1200,
-   "year": "2001",
+   "w": 1280,
+   "h": 960,
    "t0": 7.711,
    "t1": 10.869
   },
@@ -114,8 +111,7 @@
    "mid": "images/natale2026/albero/03-m.webp",
    "thumb": "images/natale2026/albero/03-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2002",
+   "h": 1070,
    "t0": 10.869,
    "t1": 13.981
   },
@@ -124,9 +120,8 @@
    "full": "images/natale2026/albero/04.webp",
    "mid": "images/natale2026/albero/04-m.webp",
    "thumb": "images/natale2026/albero/04-t.webp",
-   "w": 1600,
-   "h": 1200,
-   "year": "2002",
+   "w": 1280,
+   "h": 960,
    "t0": 13.981,
    "t1": 16.999
   },
@@ -135,9 +130,8 @@
    "full": "images/natale2026/albero/05.webp",
    "mid": "images/natale2026/albero/05-m.webp",
    "thumb": "images/natale2026/albero/05-t.webp",
-   "w": 1600,
-   "h": 1200,
-   "year": "2008",
+   "w": 1280,
+   "h": 960,
    "t0": 16.999,
    "t1": 20.018
   },
@@ -146,9 +140,8 @@
    "full": "images/natale2026/albero/06.webp",
    "mid": "images/natale2026/albero/06-m.webp",
    "thumb": "images/natale2026/albero/06-t.webp",
-   "w": 1600,
-   "h": 1067,
-   "year": "2010",
+   "w": 720,
+   "h": 540,
    "t0": 20.018,
    "t1": 23.06
   },
@@ -157,9 +150,8 @@
    "full": "images/natale2026/albero/07.webp",
    "mid": "images/natale2026/albero/07-m.webp",
    "thumb": "images/natale2026/albero/07-t.webp",
-   "w": 1600,
-   "h": 1067,
-   "year": "2010",
+   "w": 500,
+   "h": 305,
    "t0": 23.06,
    "t1": 26.055
   },
@@ -168,9 +160,8 @@
    "full": "images/natale2026/albero/08.webp",
    "mid": "images/natale2026/albero/08-m.webp",
    "thumb": "images/natale2026/albero/08-t.webp",
-   "w": 1600,
-   "h": 1067,
-   "year": "2010",
+   "w": 720,
+   "h": 540,
    "t0": 26.055,
    "t1": 29.074
   },
@@ -179,9 +170,8 @@
    "full": "images/natale2026/albero/09.webp",
    "mid": "images/natale2026/albero/09-m.webp",
    "thumb": "images/natale2026/albero/09-t.webp",
-   "w": 1600,
-   "h": 898,
-   "year": "2011",
+   "w": 1280,
+   "h": 960,
    "t0": 29.074,
    "t1": 32.069
   },
@@ -190,9 +180,8 @@
    "full": "images/natale2026/albero/10.webp",
    "mid": "images/natale2026/albero/10-m.webp",
    "thumb": "images/natale2026/albero/10-t.webp",
-   "w": 1600,
-   "h": 898,
-   "year": "2011",
+   "w": 720,
+   "h": 480,
    "t0": 32.069,
    "t1": 35.181
   },
@@ -201,9 +190,8 @@
    "full": "images/natale2026/albero/11.webp",
    "mid": "images/natale2026/albero/11-m.webp",
    "thumb": "images/natale2026/albero/11-t.webp",
-   "w": 1600,
-   "h": 1062,
-   "year": "2011",
+   "w": 720,
+   "h": 404,
    "t0": 35.181,
    "t1": 38.223
   },
@@ -212,9 +200,8 @@
    "full": "images/natale2026/albero/12.webp",
    "mid": "images/natale2026/albero/12-m.webp",
    "thumb": "images/natale2026/albero/12-t.webp",
-   "w": 1600,
-   "h": 1064,
-   "year": "2012",
+   "w": 960,
+   "h": 533,
    "t0": 38.223,
    "t1": 41.311
   },
@@ -224,8 +211,7 @@
    "mid": "images/natale2026/albero/13-m.webp",
    "thumb": "images/natale2026/albero/13-t.webp",
    "w": 1600,
-   "h": 1065,
-   "year": "2012",
+   "h": 1071,
    "t0": 41.311,
    "t1": 44.353
   },
@@ -234,9 +220,8 @@
    "full": "images/natale2026/albero/14.webp",
    "mid": "images/natale2026/albero/14-m.webp",
    "thumb": "images/natale2026/albero/14-t.webp",
-   "w": 1600,
-   "h": 1065,
-   "year": "2012",
+   "w": 720,
+   "h": 404,
    "t0": 44.353,
    "t1": 47.394
   },
@@ -246,8 +231,7 @@
    "mid": "images/natale2026/albero/15-m.webp",
    "thumb": "images/natale2026/albero/15-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2017",
+   "h": 833,
    "t0": 47.394,
    "t1": 50.413
   },
@@ -257,8 +241,7 @@
    "mid": "images/natale2026/albero/16-m.webp",
    "thumb": "images/natale2026/albero/16-t.webp",
    "w": 1600,
-   "h": 1133,
-   "year": "2017",
+   "h": 1064,
    "t0": 50.413,
    "t1": 53.501
   },
@@ -268,8 +251,7 @@
    "mid": "images/natale2026/albero/17-m.webp",
    "thumb": "images/natale2026/albero/17-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2017",
+   "h": 1068,
    "t0": 53.501,
    "t1": 56.589
   },
@@ -279,8 +261,7 @@
    "mid": "images/natale2026/albero/18-m.webp",
    "thumb": "images/natale2026/albero/18-t.webp",
    "w": 1600,
-   "h": 1068,
-   "year": "2017",
+   "h": 933,
    "t0": 56.589,
    "t1": 59.608
   },
@@ -290,8 +271,7 @@
    "mid": "images/natale2026/albero/19-m.webp",
    "thumb": "images/natale2026/albero/19-t.webp",
    "w": 1600,
-   "h": 900,
-   "year": "2018",
+   "h": 1068,
    "t0": 59.608,
    "t1": 62.58
   },
@@ -301,8 +281,7 @@
    "mid": "images/natale2026/albero/20-m.webp",
    "thumb": "images/natale2026/albero/20-t.webp",
    "w": 1600,
-   "h": 1067,
-   "year": "2019",
+   "h": 1200,
    "t0": 62.58,
    "t1": 65.576
   },
@@ -312,8 +291,7 @@
    "mid": "images/natale2026/albero/21-m.webp",
    "thumb": "images/natale2026/albero/21-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2019",
+   "h": 900,
    "t0": 65.576,
    "t1": 68.571
   },
@@ -323,8 +301,7 @@
    "mid": "images/natale2026/albero/22-m.webp",
    "thumb": "images/natale2026/albero/22-t.webp",
    "w": 1600,
-   "h": 920,
-   "year": "2020",
+   "h": 1200,
    "t0": 68.571,
    "t1": 71.59
   },
@@ -334,8 +311,7 @@
    "mid": "images/natale2026/albero/23-m.webp",
    "thumb": "images/natale2026/albero/23-t.webp",
    "w": 1600,
-   "h": 888,
-   "year": "2020",
+   "h": 1067,
    "t0": 71.59,
    "t1": 74.562
   },
@@ -346,7 +322,6 @@
    "thumb": "images/natale2026/albero/24-t.webp",
    "w": 1600,
    "h": 1066,
-   "year": "2021",
    "t0": 74.562,
    "t1": 77.511
   },
@@ -357,7 +332,6 @@
    "thumb": "images/natale2026/albero/25-t.webp",
    "w": 1600,
    "h": 1066,
-   "year": "2022",
    "t0": 77.511,
    "t1": 80.413
   },
@@ -367,8 +341,7 @@
    "mid": "images/natale2026/albero/26-m.webp",
    "thumb": "images/natale2026/albero/26-t.webp",
    "w": 1600,
-   "h": 1066,
-   "year": "2022",
+   "h": 1200,
    "t0": 80.413,
    "t1": 83.478
   },
@@ -377,9 +350,8 @@
    "full": "images/natale2026/albero/27.webp",
    "mid": "images/natale2026/albero/27-m.webp",
    "thumb": "images/natale2026/albero/27-t.webp",
-   "w": 1600,
-   "h": 1065,
-   "year": "2022",
+   "w": 852,
+   "h": 568,
    "t0": 83.478,
    "t1": 86.45
   },
@@ -389,8 +361,7 @@
    "mid": "images/natale2026/albero/28-m.webp",
    "thumb": "images/natale2026/albero/28-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2022",
+   "h": 1060,
    "t0": 86.45,
    "t1": 89.376
   },
@@ -399,9 +370,8 @@
    "full": "images/natale2026/albero/29.webp",
    "mid": "images/natale2026/albero/29-m.webp",
    "thumb": "images/natale2026/albero/29-t.webp",
-   "w": 1440,
-   "h": 899,
-   "year": "2024",
+   "w": 1600,
+   "h": 1200,
    "t0": 89.376,
    "t1": 92.371
   },
@@ -412,7 +382,6 @@
    "thumb": "images/natale2026/albero/30-t.webp",
    "w": 1600,
    "h": 1200,
-   "year": "2024",
    "t0": 92.371,
    "t1": 95.251
   },
@@ -422,8 +391,7 @@
    "mid": "images/natale2026/albero/31-m.webp",
    "thumb": "images/natale2026/albero/31-t.webp",
    "w": 1600,
-   "h": 848,
-   "year": "2024",
+   "h": 1200,
    "t0": 95.251,
    "t1": 98.385
   },
@@ -434,7 +402,6 @@
    "thumb": "images/natale2026/albero/32-t.webp",
    "w": 1600,
    "h": 1200,
-   "year": "2024",
    "t0": 98.385,
    "t1": 101.334
   },
@@ -444,8 +411,7 @@
    "mid": "images/natale2026/albero/33-m.webp",
    "thumb": "images/natale2026/albero/33-t.webp",
    "w": 1600,
-   "h": 933,
-   "year": "2025",
+   "h": 1200,
    "t0": 101.334,
    "t1": 104.353
   },
@@ -455,8 +421,7 @@
    "mid": "images/natale2026/albero/34-m.webp",
    "thumb": "images/natale2026/albero/34-t.webp",
    "w": 1600,
-   "h": 1200,
-   "year": "2026",
+   "h": 1205,
    "t0": 104.353,
    "t1": 107.395
   },
@@ -466,10 +431,19 @@
    "mid": "images/natale2026/albero/35-m.webp",
    "thumb": "images/natale2026/albero/35-t.webp",
    "w": 1600,
-   "h": 1197,
-   "year": "2026",
+   "h": 1200,
    "t0": 107.395,
    "t1": 110.39
+  },
+  {
+   "n": 36,
+   "full": "images/natale2026/albero/36.webp",
+   "mid": "images/natale2026/albero/36-m.webp",
+   "thumb": "images/natale2026/albero/36-t.webp",
+   "w": 1600,
+   "h": 1097,
+   "t0": 110.39,
+   "t1": 113.571
   }
  ]
 }

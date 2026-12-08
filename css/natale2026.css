@@ -211,7 +211,6 @@ main {
     display: flex;
 }
 
-.js:not(.is-open) .gifts,
 .js:not(.is-open) .tree {
     display: none;
 }
@@ -542,66 +541,62 @@ main {
     pointer-events: none;
 }
 
-.tree-credit,
-.tree-end {
-    grid-area: 1 / 1;
-}
-
-.tree-credit,
-.tree-greeting {
-    opacity: 0;
-    transition: opacity 0.7s, transform 0.7s var(--ease-out);
-}
-
-/* Fine: auguri e, sotto, l'invito a toccare le foto. */
-.tree-end {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-}
-
-.tree-credit {
-    transform: translateY(6px);
+/* Il titolo della pagina resta in alto per tutta l'animazione. */
+.tree-title {
     color: var(--green-800);
-    line-height: 1.2;
+    line-height: 1.1;
 }
 
-.tree-credit-title {
+.tree-title-kicker {
     display: block;
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 5.4vw, 1.75rem);
-    font-style: italic;
+    color: var(--green-600);
+    font-size: 0.6875rem;
     font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
 }
 
-.tree-credit-by {
+.tree-title-name {
     display: block;
-    margin-top: 3px;
-    color: var(--ink-soft);
-    font-size: 0.8125rem;
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, min(6.4vw, 3.6svh), 2rem);
+    font-style: italic;
+    font-weight: 600;
 }
 
-.is-credit .tree-credit {
-    opacity: 1;
-    transform: none;
+.tree-title-red {
+    color: var(--red);
+    font-weight: 800;
 }
 
-.tree-greeting {
-    transform: translateY(10px);
+.tree-title-play {
+    display: block;
+}
+
+/* Alla fine (dopo il video) il titolo lascia il posto agli auguri, come prima. */
+.tree-title-end {
+    display: none;
     color: var(--red);
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 7.3vw, 3.1rem);
+    font-size: clamp(1.5rem, min(7vw, 4svh), 2.25rem);
     font-style: italic;
     font-weight: 800;
     line-height: 1.05;
     text-wrap: balance;
 }
 
-.is-final .tree-greeting {
-    opacity: 1;
-    transform: none;
-    transition-duration: 1.1s;
+.is-done .has-end .tree-title-play {
+    display: none;
+}
+
+.is-done .tree-title-end {
+    display: block;
+    animation: greet-in 1s var(--ease-out) both;
+}
+
+@keyframes greet-in {
+    from { opacity: 0; transform: translateY(10px); }
 }
 
 /* Le foto dell'albero: link trasparenti sopra il disegno (con JavaScript). */
@@ -647,51 +642,38 @@ main {
     align-items: center;
     justify-content: center;
     gap: 14px;
-    height: 68px;
-    padding: 0 var(--gutter);
-}
-
-.tree-hint {
-    display: none;
-    color: var(--green-800);
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.is-done .tree-hint {
-    display: block;
-    animation: fade-in 0.8s both;
+    padding: 8px var(--gutter) 12px;
 }
 
 @keyframes fade-in {
     from { opacity: 0; }
 }
 
-/* Mini lettore: si capisce subito che c'è musica e quanto dura. */
+/* Lettore: titolo del brano, autori e chi suona, avanzamento e pausa. */
 .tree-player {
     display: flex;
     align-items: center;
-    gap: 12px;
-    width: min(100%, 320px);
-    padding: 5px 5px 5px 16px;
-    border-radius: 999px;
+    gap: 10px;
+    width: min(100%, 400px);
+    padding: 9px 7px 10px 16px;
+    border-radius: 22px;
     background: var(--green-800);
     color: var(--card);
     box-shadow: 0 10px 22px -12px rgba(14, 74, 55, 0.85);
+    transition: opacity 0.5s, visibility 0.5s;
 }
 
 .tree-eq {
     display: flex;
     flex-shrink: 0;
     align-items: flex-end;
-    gap: 3px;
-    height: 18px;
+    gap: 2.5px;
+    height: 14px;
 }
 
 .tree-eq i {
     display: block;
-    width: 3.5px;
+    width: 3px;
     height: 100%;
     border-radius: 2px;
     background: var(--mustard);
@@ -703,20 +685,43 @@ main {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 6px;
     min-width: 0;
+}
+
+.tree-now-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .tree-now-title {
     overflow: hidden;
-    font: italic 700 1rem/1.15 var(--font-display);
+    font: italic 700 1.0625rem/1.2 var(--font-display);
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+/* Autori e banda non si tagliano: sugli schermi più stretti vanno a capo. */
+.tree-now-by,
+.tree-now-band {
+    font-size: 0.71875rem;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.tree-now-by,
+.tree-now-band {
+    color: rgba(255, 250, 240, 0.78);
+}
+
+.tree-now-band {
+    font-weight: 600;
 }
 
 .tree-progress {
     display: block;
     height: 3px;
+    margin-top: 6px;
     overflow: hidden;
     border-radius: 2px;
     background: rgba(255, 250, 240, 0.22);
@@ -792,7 +797,115 @@ main {
     color: var(--green-900);
 }
 
-/* Alla fine resta "Riascolta", accanto all'invito a toccare le foto. */
+/* Quando entra il video degli auguri il lettore si fa da parte
+   (resta solo se serve un tocco per l'audio o per farlo partire). */
+.is-video:not(.needs-tap) .tree-player {
+    visibility: hidden;
+    opacity: 0;
+}
+
+/* Il cartellino alla fine: piccolo, appeso ai regali come il "per te" del pacchetto; apre le foto. */
+.tree-tag {
+    position: relative;
+    display: none;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 13px 7px 27px;
+    border: 0;
+    background: none;
+    color: var(--green-800);
+    font: italic 600 clamp(0.9375rem, 4.4vw, 1.0625rem)/1.2 var(--font-display);
+    text-align: left;
+    text-wrap: balance;
+    cursor: pointer;
+    rotate: -3deg;
+    transform-origin: 12px 50%;
+    filter: drop-shadow(0 5px 6px rgba(14, 74, 55, 0.22));
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* La carta con il bordo verde. */
+.tree-tag::before,
+.tree-tag::after {
+    position: absolute;
+    z-index: 0;
+    content: "";
+}
+
+.tree-tag::before {
+    inset: 0;
+    background: var(--green-800);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(50% + 7px), 0 calc(50% - 7px));
+}
+
+.tree-tag::after {
+    inset: 2px;
+    background: var(--card);
+    clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 calc(50% + 6.5px), 0 calc(50% - 6.5px));
+}
+
+.tree-tag > span {
+    position: relative;
+    z-index: 1;
+}
+
+.tree-tag > .tree-tag-hole {
+    position: absolute;
+    top: calc(50% - 3.5px);
+    left: 9px;
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--green-800);
+    border-radius: 50%;
+}
+
+/* Il laccio sale dal foro fino ai regali sotto l'albero. */
+.tree-tag-string {
+    position: absolute;
+    bottom: calc(50% - 2px);
+    left: -10.5px;
+    z-index: 1;
+    overflow: visible;
+    color: var(--green-800);
+}
+
+.tree-tag:hover .tree-tag-text {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 3px;
+}
+
+.tree-tag:focus-visible {
+    outline: none;
+}
+
+.tree-tag:focus-visible::after {
+    background: #fff3c9;
+}
+
+.is-done .tree-tag {
+    display: flex;
+    animation: tag-in 0.9s var(--ease-out) both, tag-sway 3.6s 1.2s ease-in-out infinite;
+}
+
+.is-done .tree-tag:hover,
+.is-done .tree-tag:focus-visible {
+    animation-play-state: running, paused;
+}
+
+@keyframes tag-in {
+    0% { opacity: 0; transform: translateY(-14px) rotate(6deg); }
+    60% { opacity: 1; transform: translateY(2px) rotate(-1.5deg); }
+    100% { transform: none; }
+}
+
+/* Dondola appena, come il cartellino "per te" prima di aprire. */
+@keyframes tag-sway {
+    0%, 100% { transform: rotate(0); }
+    50% { transform: rotate(2.2deg); }
+}
+
+/* Alla fine restano il cartellino e "Riascolta". */
 .is-done .tree-player {
     width: auto;
     padding: 0;
@@ -800,7 +913,6 @@ main {
     box-shadow: none;
 }
 
-.is-done .tree-eq,
 .is-done .tree-now {
     display: none;
 }
@@ -820,86 +932,69 @@ main {
     color: var(--mustard);
 }
 
-/* Alla fine: il pulsante per il video degli auguri, subito sotto l'albero. */
-.tree-video-btn {
-    display: none;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 9px;
-    min-height: 44px;
-    padding: 0 20px 0 16px;
-    border-radius: 999px;
-    background: var(--red);
-    color: var(--card);
-    font: 700 0.9375rem/1.1 var(--font-body);
-    text-decoration: none;
-    white-space: nowrap;
-    box-shadow: 0 10px 22px -12px rgba(196, 42, 18, 0.9), inset 0 -3px 0 rgba(0, 0, 0, 0.16);
-    transition: background-color 0.2s, transform 0.2s var(--ease-out);
-    -webkit-tap-highlight-color: transparent;
-}
-
-.tree-video-btn:hover {
-    background: var(--red-text);
-    transform: translateY(-1px);
-}
-
-.tree-video-btn:focus-visible {
-    outline: 3px solid var(--mustard);
-    outline-offset: 2px;
-}
-
-.tree-video-btn svg {
-    color: var(--mustard);
-}
-
-.is-done .tree-video-btn {
-    display: inline-flex;
-    animation: fade-in 0.8s both;
-}
-
-/* Con il video, sui telefoni "Riascolta" resta solo icona (il nome lo dice lo screen reader). */
+/* Sui telefoni "Riascolta" accanto al cartellino resta solo icona (il nome lo dice lo screen reader). */
 @media (max-width: 479px) {
-    .has-video.is-done .tree-btn[data-state="replay"] {
+    .is-done .tree-btn[data-state="replay"] {
         width: 44px;
         padding: 0;
     }
 
-    .has-video.is-done .tree-btn[data-state="replay"] .tree-btn-label {
+    .is-done .tree-btn[data-state="replay"] .tree-btn-label {
         display: none;
     }
 }
 
-/* Schermi larghi: scritte, foto in grande e lettore a sinistra, albero a destra. */
+/* Schermi larghi: titolo, foto in grande e lettore a sinistra, albero a destra. */
 .tree-stage.is-wide .tree-top {
     right: auto;
-    bottom: 68px;
+    bottom: auto;
     width: 46%;
     height: auto;
-    padding: 0 28px;
-    place-items: start center;
+    padding: clamp(18px, 4svh, 44px) 28px 0;
 }
 
-.tree-stage.is-wide .tree-credit {
-    margin-top: clamp(24px, 5svh, 48px);
+.tree-stage.is-wide .tree-title-kicker {
+    font-size: 0.75rem;
 }
 
-.tree-stage.is-wide .tree-end {
-    align-self: center;
-    gap: 14px;
+.tree-stage.is-wide .tree-title-name {
+    font-size: clamp(1.6rem, min(2.6vw, 5svh), 2.6rem);
 }
 
-.tree-stage.is-wide .tree-greeting {
-    font-size: clamp(2.4rem, 4.4vw, 4rem);
-}
-
-.tree-stage.is-wide .tree-hint {
-    font-size: 1rem;
+.tree-stage.is-wide .tree-title-end {
+    font-size: clamp(1.6rem, min(3.3vw, 6.5svh), 3rem);
 }
 
 .tree-stage.is-wide .tree-bottom {
     right: auto;
     width: 46%;
+}
+
+/* Qui il cartellino sta accanto a "Riascolta", lontano dai regali: niente laccio. */
+.tree-stage.is-wide .tree-tag-string {
+    display: none;
+}
+
+/* Alla fine titolo, cartellino e "Riascolta" scivolano insieme al centro della colonna
+   (gli spostamenti li calcola natale2026-albero.js). */
+.tree-stage.is-wide .tree-top,
+.tree-stage.is-wide .tree-bottom {
+    transition: translate 0.9s var(--ease-out);
+}
+
+.tree-stage.is-wide.is-done .tree-top {
+    translate: 0 var(--end-title-y, 0px);
+}
+
+.tree-stage.is-wide.is-done .tree-bottom {
+    flex-wrap: wrap;
+    row-gap: 16px;
+    translate: 0 var(--end-band-y, 0px);
+}
+
+/* Senza JavaScript i crediti stanno sotto le foto; con JavaScript sono nel lettore. */
+.js .tree-caption {
+    display: none;
 }
 
 .tree-caption {
@@ -911,6 +1006,30 @@ main {
 }
 
 .js .tree-audio {
+    display: none;
+}
+
+/* Il video degli auguri si vede nel disegno: l'elemento resta in pagina ma invisibile. */
+.js .tree-video {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Mentre l'animazione va: solo il palco, a tutto schermo, e la pagina non scorre.
+   In pausa e alla fine tornano intestazione e piè di pagina. */
+html.tree-lock,
+html.tree-lock body {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+.tree-lock .top,
+.tree-lock .intro,
+.tree-lock .tree-caption,
+.tree-lock .foot {
     display: none;
 }
 
@@ -941,6 +1060,13 @@ html:not(.js) .tree-photos img {
     width: 100%;
     height: auto;
     border: 4px solid var(--red);
+}
+
+html:not(.js) .tree-video {
+    display: block;
+    width: min(100% - 40px, 720px);
+    height: auto;
+    margin: 0 auto 24px;
 }
 
 html:not(.js) .tree-audio {
@@ -982,7 +1108,8 @@ html:not(.js) .tree-audio {
     box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
 }
 
-.lightbox-frame img {
+.lightbox-frame img,
+.lightbox-frame video {
     display: block;
     width: auto;
     height: auto;
@@ -992,6 +1119,15 @@ html:not(.js) .tree-audio {
     max-height: calc(100vh - 150px);
     max-height: calc(100svh - 150px);
     background: #e9dfca;
+}
+
+.lightbox-frame video {
+    width: min(calc(100vw - 36px), calc((100svh - 150px) * 16 / 9));
+    background: var(--green-900);
+}
+
+.lightbox-frame [hidden] {
+    display: none;
 }
 
 .lightbox-bar {
@@ -1035,103 +1171,6 @@ html:not(.js) .tree-audio {
 
 .lightbox-close:hover {
     background: var(--card);
-}
-
-/* ============================================
-   Video degli auguri (quando c'è)
-   ============================================ */
-
-.gifts {
-    width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 30px var(--gutter) 56px;
-    text-align: center;
-}
-
-.section-title {
-    margin-bottom: 0.8em;
-    color: var(--green-800);
-    font-family: var(--font-display);
-    font-size: clamp(1.7rem, 7vw, 2.4rem);
-    font-style: italic;
-    font-weight: 600;
-    line-height: 1.15;
-    outline: none;
-}
-
-/* Video degli auguri, presentato come una foto */
-.video-frame {
-    padding: 10px 10px 0;
-    border-radius: 3px;
-    background: var(--card);
-    box-shadow: 0 1px 0 rgba(31, 43, 37, 0.05), 0 26px 50px -26px rgba(31, 43, 37, 0.55);
-}
-
-.video-screen {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--green-900);
-}
-
-/* Segnaposto del video (solo in prova, finché manca l'ID di YouTube). */
-.video-placeholder {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 16px;
-    color: var(--card);
-    text-align: center;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(242, 178, 51, 0.16), transparent 60%),
-        var(--green-900);
-}
-
-.video-placeholder-play {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    padding-left: 4px;
-    border-radius: 50%;
-    background: var(--red);
-    color: var(--card);
-}
-
-.video-placeholder-text {
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 4.4vw, 1.4rem);
-    font-style: italic;
-    font-weight: 700;
-}
-
-.video-placeholder-note {
-    max-width: 30em;
-    color: rgba(255, 250, 240, 0.6);
-    font-size: 0.75rem;
-}
-
-.video-screen iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-}
-
-.video-caption {
-    padding: 14px 8px 16px;
-    color: var(--green-800);
-    font-family: var(--font-display);
-    font-size: clamp(1.1rem, 4.4vw, 1.35rem);
-    font-style: italic;
-    font-weight: 600;
-    line-height: 1.2;
 }
 
 /* ============================================
@@ -1250,10 +1289,6 @@ html:not(.js) .tree-audio {
     .deco-f { display: block; left: -1%; top: 44%; width: 98px; rotate: -4deg; --d: -2.8s; }
     .deco-g { display: block; right: 22%; top: 36%; width: 76px; rotate: -8deg; --d: -1.7s; }
     .deco-h { display: block; right: -1%; top: 46%; width: 104px; rotate: 5deg; --d: -3.9s; }
-
-    .video-frame {
-        padding: 14px 14px 0;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
