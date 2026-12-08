@@ -445,5 +445,13 @@
    "t0": 110.39,
    "t1": 113.571
   }
- ]
+ ],
+ "video": {
+  "src": "assets/natale2026/auguri.mp4",
+  "poster": "images/natale2026/albero/auguri.webp",
+  "thumb": "images/natale2026/albero/auguri-t.webp",
+  "w": 1280,
+  "h": 720,
+  "dur": 10.0
+ }
 }
