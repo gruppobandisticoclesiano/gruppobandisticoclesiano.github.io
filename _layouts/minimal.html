@@ -14,7 +14,7 @@ standalone: true
 <body{% if page.body_class %} class="{{ page.body_class }}"{% endif %}>
 {{ content }}
 {% for script in page.scripts %}
-    <script src="{{ root }}{{ script }}"></script>
+    <script src="{{ root }}{{ script }}?v={{ site.time | date: '%s' }}"></script>
 {% endfor %}
 </body>
 </html>

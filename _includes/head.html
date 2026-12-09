@@ -47,7 +47,8 @@
     <link rel="stylesheet" href="{{ root }}css/style.css">
     {% endunless %}
     {% if page.css %}
-    <link rel="stylesheet" href="{{ root }}{{ page.css }}">
+    {% comment %} Pagine speciali: la versione cambia a ogni pubblicazione, così il browser non abbina la pagina nuova a uno stile vecchio rimasto in cache. {% endcomment %}
+    <link rel="stylesheet" href="{{ root }}{{ page.css }}{% if layout.standalone %}?v={{ site.time | date: '%s' }}{% endif %}">
     {% endif %}
     {% unless layout.standalone %}
     <link rel="stylesheet" href="{{ root }}css/privacy-consent.css">
