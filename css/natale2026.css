@@ -429,6 +429,35 @@ main {
     color: var(--mustard);
 }
 
+.btn-open-label {
+    text-align: center;
+}
+
+.btn-open-label > span {
+    white-space: nowrap;
+}
+
+/* Telefoni: due righe fisse ("Tocca qui" / "per aprire il pacchetto"), il pulsante resta stretto attorno al testo. */
+@media (max-width: 419px) {
+    .btn-open-label > span {
+        display: block;
+    }
+}
+
+.btn-open-mouse {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .btn-open-touch {
+        display: none;
+    }
+
+    .btn-open-mouse {
+        display: inline;
+    }
+}
+
 .btn-open:hover {
     background: var(--green-900);
 }

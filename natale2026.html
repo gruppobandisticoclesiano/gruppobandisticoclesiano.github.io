@@ -128,7 +128,9 @@ video:
                     <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
                     <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>
                 </svg>
-                <span>Apri il pacchetto</span>
+                <!-- "Tocca" sui telefoni, "Clicca" col mouse; se non sta su una riga va a capo dopo "qui". -->
+                <span class="btn-open-label btn-open-touch"><span>Tocca qui</span> <span>per aprire il pacchetto</span></span>
+                <span class="btn-open-label btn-open-mouse"><span>Clicca qui</span> <span>per aprire il pacchetto</span></span>
             </button>
             {% if page.sound_note and page.sound_note != "" %}
             <p class="sound-note">
