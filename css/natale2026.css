@@ -1038,13 +1038,23 @@ main {
     display: none;
 }
 
-/* Il video degli auguri si vede nel disegno: l'elemento resta in pagina ma invisibile. */
+/* Il video degli auguri: lo script lo mette nel palco, sotto il disegno, proprio dietro la foto in grande
+   (misure e posizione le dà lo script); si vede dalla finestra che il disegno apre nella foto.
+   Fuori da quel momento resta invisibile. */
 .js .tree-video {
     position: absolute;
+    top: 0;
+    left: 0;
     width: 1px;
     height: 1px;
     opacity: 0;
+    object-fit: cover;
+    transform-origin: 0 0;
     pointer-events: none;
+}
+
+.js .tree-video.is-placed {
+    opacity: 1;
 }
 
 /* Mentre l'animazione va: solo il palco, a tutto schermo, e la pagina non scorre.

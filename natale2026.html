@@ -198,7 +198,7 @@ video:
             <p class="tree-caption">&#9834; {{ page.tree.music }} ({{ page.tree.credits }}), {{ page.tree.played_by }}</p>
             <audio class="tree-audio" data-tree-audio src="{{ root }}{{ albero.audio }}" preload="none" controls></audio>
             {% if albero.video %}
-            <!-- Il video si vede nel disegno dell'albero: l'elemento resta nascosto (senza JavaScript si vede col suo lettore). -->
+            <!-- Con JavaScript lo script sposta il video nel palco, dietro la foto in grande; senza si vede qui col suo lettore. -->
             <video class="tree-video" data-tree-video src="{{ root }}{{ albero.video.src }}" poster="{{ root }}{{ albero.video.poster }}" width="{{ albero.video.w }}" height="{{ albero.video.h }}" preload="none" playsinline webkit-playsinline controls title="{{ page.video.title | escape }}"></video>
             {% endif %}
             <script type="application/json" id="albero-data">{{ albero | jsonify }}</script>

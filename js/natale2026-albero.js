@@ -713,16 +713,34 @@
         g.restore();
     }
 
-    // Fotogramma del video dentro la stampa in grande (coordinate in mm, come sopra).
-    function drawVideoFrame(g, p, alpha) {
+    // Il video si vede dal vero: l'elemento <video> sta sotto il disegno, proprio dietro la foto in grande,
+    // e qui il disegno gli apre una finestra (coordinate in mm, come sopra). Sui telefoni un video nascosto
+    // suona ma non dà i fotogrammi da ridisegnare, così restava la copertina col simbolo "play".
+    function drawVideoWindow(g, p, alpha) {
         if (!videoEl || videoEl.readyState < 2 || alpha <= 0) return;
         g.save();
         g.globalAlpha *= alpha;
-        g.clip(p.inner);
-        try {
-            g.drawImage(videoEl, -p.pw / 2 - 0.3, HANG + BORDER - 0.3, p.pw + 0.6, p.ph + 0.6);
-        } catch (error) { /* fotogramma non ancora pronto */ }
+        g.globalCompositeOperation = "destination-out";
+        g.fill(p.inner);
         g.restore();
+    }
+
+    // Mette l'elemento <video> dietro la foto in grande (x, y: nodo del fiocco in pixel del palco),
+    // o lo nasconde (b nullo). Si aggiorna solo quando cambia qualcosa.
+    let videoSpot = null, videoSpotKey = "";
+    function placeVideo(b) {
+        if (!videoEl || !V) return;
+        const key = b ? [b.x, b.y, b.sc, b.ang * 100].map((v) => v.toFixed(2)).join() : "";
+        if (key === videoSpotKey) return;
+        videoSpotKey = key;
+        const st = videoEl.style;
+        videoEl.classList.toggle("is-placed", Boolean(b));
+        if (!b) { st.width = ""; st.height = ""; st.transform = ""; return; }
+        const px = (v) => v.toFixed(2) + "px";
+        st.width = px((V.pw + 0.6) * b.sc);
+        st.height = px((V.ph + 0.6) * b.sc);
+        st.transform = "translate(" + px(b.x) + "," + px(b.y) + ") rotate(" + b.ang.toFixed(5) + "rad) translate(" +
+            px((-V.pw / 2 - 0.3) * b.sc) + "," + px((HANG + BORDER - 0.3) * b.sc) + ")";
     }
 
     // Fiocco disegnato a parte: in proporzione è più piccolo quando la foto è in grande
@@ -892,7 +910,7 @@
         }
         g.restore();
         if (vAlpha > 0) {
-            g.save(); g.scale(scale, scale); drawVideoFrame(g, p, vAlpha); g.restore();
+            g.save(); g.scale(scale, scale); drawVideoWindow(g, p, vAlpha); g.restore();
         }
         drawBow(g, p, scale);
     }
@@ -946,7 +964,9 @@
                 }
             }
             if (alpha <= 0) continue;
-            // Video: i fotogrammi dalla partenza alla fine, poi torna la copertina prima del volo.
+            // Video: l'elemento sta dietro la foto ferma (coperta, finché non si apre la finestra);
+            // la finestra mostra il video dalla partenza alla fine, poi torna la copertina prima del volo.
+            if (p.video && t >= p.in1 && t < p.fly0) videoSpot = { x, y, sc, ang };
             const vAlpha = p.video && state.vOn && t >= p.vStart ? 1 - prog(t, p.vEnd, p.vEnd + 0.35) : 0;
             g.save();
             g.globalAlpha = alpha;
@@ -1057,7 +1077,9 @@
         drawStar(ctx, t);
         drawPrints(ctx, t);
         drawPacket(ctx, t, geo);
+        videoSpot = null;
         drawCards(ctx, t);
+        placeVideo(videoSpot);
     }
 
     // Prepara in anticipo (una per fotogramma) la prossima foto in grande, per non perdere fotogrammi.
@@ -1386,6 +1408,7 @@
     function resetVideo() {
         state.vOn = false; state.vEndedAt = null; state.lastVA = -1; state.lastVT = 0;
         if (videoEl && !videoEl.paused) videoEl.pause();
+        placeVideo(null);
     }
 
     // Prova con l'audio; se il browser non vuole, parte muto e il pulsante offre "Attiva l'audio";
@@ -1412,6 +1435,10 @@
 
     if (videoEl) {
         videoEl.removeAttribute("controls");
+        // Nel palco, sotto il disegno: si vede solo dalla finestra aperta nella foto in grande.
+        stage.insertBefore(videoEl, canvas);
+        videoEl.disableRemotePlayback = true;
+        videoEl.setAttribute("aria-hidden", "true");
         videoEl.addEventListener("loadedmetadata", function () {
             // La durata vera del file comanda i tempi della fine.
             if (V && isFinite(videoEl.duration) && videoEl.duration > 0 && Math.abs(videoEl.duration - V.dur) > 0.05) {
