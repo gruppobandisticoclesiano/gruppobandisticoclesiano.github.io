@@ -310,8 +310,6 @@
     const BOW_TOP = 3.5;     // quanto il fiocco (rimpicciolito) sporge sopra il nodo della foto in grande
     const SWING = rad(4.5);  // oscillazione quando la foto si appende
     const FLY = 0.85;        // durata del volo verso l'albero (come in prep_web.py)
-    // Cappelli di Babbo Natale (in unità della testa): bordo, curva del bordo, pompon, durata della caduta.
-    const HAT = { bw: 1.36, bt: 0.3, curve: 0.1, pom: 0.38, fall: 0.3 };
 
     // Il video degli auguri (se c'è) è l'ultima "stampa": entra dopo l'accordo finale e si appende per ultimo.
     const VD = DATA.video && videoEl ? DATA.video : null;
@@ -349,7 +347,6 @@
         // Ritaglio centrale per le foto molto larghe o molto alte (il video resta intero).
         const ia = video ? asp : d.w / d.h;
         p.crop = ia > asp ? { sx: (1 - asp / ia) / 2, sy: 0, sw: asp / ia, sh: 1 } : { sx: 0, sy: (1 - ia / asp) / 2, sw: 1, sh: ia / asp };
-        p.hats = !video && d.hats && d.hats.length ? setupHats(p, d.hats) : null;
         return p;
     });
     const N = prints.length;
@@ -756,185 +753,6 @@
         drawOps(g, p.bow);
     }
 
-    /* ---------- cappelli di Babbo Natale (solo sulle foto che li hanno nei dati) ---------- */
-
-    // Ogni cappello nei dati: x, y = centro del bordo di pelliccia (frazioni della foto), u = misura della testa
-    // (frazione della larghezza), r = inclinazione della testa (gradi), f = lato della punta (1 destra, -1 sinistra),
-    // h = altezza. Si disegnano in unità u, con l'origine al centro del bordo (misure in HAT, più sopra).
-
-    // Contorno "di pelliccia": il poligono chiuso pts con piccole gobbe verso l'esterno.
-    function fluffyPath(pts, bump, rr) {
-        let cx = 0, cy = 0;
-        pts.forEach((q) => { cx += q[0]; cy += q[1]; });
-        cx /= pts.length; cy /= pts.length;
-        const path = new Path2D();
-        path.moveTo(pts[0][0], pts[0][1]);
-        for (let k = 0; k < pts.length; k++) {
-            const a = pts[k], b = pts[(k + 1) % pts.length];
-            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-            let nx = b[1] - a[1], ny = a[0] - b[0];
-            const len = Math.hypot(nx, ny) || 1;
-            nx /= len; ny /= len;
-            if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
-            const k2 = bump * (0.6 + 0.8 * rr());
-            path.quadraticCurveTo(mx + nx * k2, my + ny * k2, b[0], b[1]);
-        }
-        path.closePath();
-        return path;
-    }
-
-    // Bordo di pelliccia: una fascia arrotondata, un po' curva perché gira attorno alla testa.
-    function brimPoints(rr) {
-        const bw = HAT.bw, bt = HAT.bt, inner = bw - bt, pts = [];
-        const n = Math.round(2 * inner / 0.2);
-        const add = (x, y) => pts.push([x + (rr() - 0.5) * 0.05, y + (rr() - 0.5) * 0.05 + HAT.curve * (1 - (x / bw) * (x / bw))]);
-        for (let k = 0; k < n; k++) add(-inner + 2 * inner * k / n, -bt);
-        for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + Math.PI * k / 5; add(inner + bt * Math.cos(a), bt * Math.sin(a)); }
-        for (let k = 0; k < n; k++) add(inner - 2 * inner * k / n, bt);
-        for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + Math.PI * k / 5; add(-inner + bt * Math.cos(a), bt * Math.sin(a)); }
-        return pts;
-    }
-
-    function pomPoints(rr) {
-        const pts = [];
-        for (let k = 0; k < 10; k++) {
-            const a = Math.PI * 2 * k / 10, r = HAT.pom * (0.93 + 0.1 * rr());
-            pts.push([r * Math.cos(a), r * Math.sin(a)]);
-        }
-        return pts;
-    }
-
-    // Il corpo rosso: sale dal bordo, si piega in cima e la punta ricade di lato.
-    // a = rotazione della parte che ricade attorno alla piega (positiva: la punta scende).
-    function hatBody(hat, a) {
-        const fl = hat.f, h = hat.h;
-        const px = 0.12, py = -2.05 * h, ca = Math.cos(a), sa = Math.sin(a);
-        const rot = (x, y) => [px + x * ca - y * sa, py + x * sa + y * ca];
-        const T = rot(1.12, 0.78), c1 = rot(0.55, -0.12), c2 = rot(1.02, 0.25), u1 = rot(0.95, 0.82), u2 = rot(0.7, 0.62);
-        const path = new Path2D();
-        path.moveTo(-1.1 * fl, -0.1);
-        path.bezierCurveTo(-1.02 * fl, -0.9 * h, -0.62 * fl, -1.95 * h, px * fl, py);
-        path.bezierCurveTo(c1[0] * fl, c1[1], c2[0] * fl, c2[1], T[0] * fl, T[1]);
-        path.bezierCurveTo(u1[0] * fl, u1[1], u2[0] * fl, u2[1], 0.72 * fl, -1.3 * h);
-        path.bezierCurveTo(0.9 * fl, -0.85 * h, 1.08 * fl, -0.45 * h, 1.1 * fl, -0.1);
-        path.closePath();
-        const crease = new Path2D();
-        crease.moveTo((px + 0.1) * fl, py + 0.14);
-        crease.quadraticCurveTo(0.5 * fl, -1.58 * h, 0.72 * fl, -1.3 * h);
-        return { path, crease, tip: [T[0] * fl, T[1]] };
-    }
-
-    // Prepara i cappelli di una foto: posizioni in "mm" della stampa e istanti di arrivo.
-    function setupHats(p, list) {
-        const rr = mulberry32(1225);
-        const c = p.crop;
-        const hats = list.map(function (h) {
-            return {
-                X: -p.pw / 2 + (h.x - c.sx) / c.sw * p.pw,
-                Y: HANG + BORDER + (h.y - c.sy) / c.sh * p.ph,
-                U: h.u / c.sw * p.pw,
-                r: rad(h.r || 0), f: h.f < 0 ? -1 : 1, h: h.h || 1,
-                brim: fluffyPath(brimPoints(rr), 0.1, rr), pom: fluffyPath(pomPoints(rr), 0.09, rr)
-            };
-        });
-        // Cadono da sinistra a destra (con un po' di disordine) tra il terzo e il sesto beat della foto.
-        const order = hats.map((h) => ({ h, k: h.X + (rr() - 0.5) * p.pw * 0.08 })).sort((a, b) => a.k - b.k);
-        const n = Math.max(1, order.length - 1);
-        order.forEach(function (o, k) { o.h.land = p.t0 + (3 + 3 * k / n) * BEAT; });
-        p.hatsIn = p.t0 + 3 * BEAT - HAT.fall;
-        // Si disegnano dal fondo (teste più in alto) al primo piano.
-        return hats.sort((a, b) => a.Y - b.Y);
-    }
-
-    // Stato di un cappello al tempo t: cade, si schiaccia un attimo sulla testa, poi la punta dondola a tempo.
-    // Sull'accordo finale (se la foto è ancora in grande) tutti fanno un saltino, poi si calmano: il beat è finito.
-    function hatState(p, hat, t, still) {
-        if (still) return { alpha: 1, dy: 0, sq: 0, a: 0, shadow: 1 };
-        if (state.rm) {
-            const u = prog(t, p.hatsIn, p.hatsIn + 0.4);
-            return u > 0 ? { alpha: u, dy: 0, sq: 0, a: 0, shadow: 1 } : null;
-        }
-        const s = t - hat.land;
-        if (s < -HAT.fall) return null;
-        if (s < 0) {
-            const u = 1 + s / HAT.fall;
-            return { alpha: clamp(u / 0.3), dy: -2.6 * (1 - u * u), sq: -0.06 * (1 - u), a: -0.35 * (1 - u), shadow: u * u };
-        }
-        const fc = EV.finalChord;
-        const calm = t < fc ? 1 : Math.exp(-(t - fc) / 0.9);
-        const sway = 0.09 * Math.cos(Math.PI * (t - p.t0) / BEAT) * (1 - Math.exp(-s / 0.4)) * calm;
-        let dy = 0;
-        let sq = 0.15 * Math.exp(-s / 0.08) * Math.cos(2 * Math.PI * s / 0.24);
-        let a = 0.32 * Math.exp(-s / 0.28) * Math.sin(2 * Math.PI * s / 0.5) + sway;
-        const k = t - fc;
-        if (k > 0 && hat.land < fc - 0.3) {
-            if (k < 0.34) {
-                const j = Math.sin(Math.PI * k / 0.34);
-                dy = -0.7 * j; a -= 0.25 * j; sq -= 0.05 * j;
-            } else {
-                const q = k - 0.34;
-                sq += 0.13 * Math.exp(-q / 0.08) * Math.cos(2 * Math.PI * q / 0.24);
-                a += 0.3 * Math.exp(-q / 0.35) * Math.sin(2 * Math.PI * q / 0.55);
-            }
-        }
-        return { alpha: 1, dy, sq, a, shadow: clamp(1 + dy) };
-    }
-
-    function drawHat(g, hat, st) {
-        g.save();
-        g.translate(hat.X, hat.Y);
-        g.rotate(hat.r);
-        g.scale(hat.U, hat.U);
-        g.globalAlpha *= st.alpha;
-        // Ombra morbida sulla fronte, sotto il bordo.
-        if (st.shadow > 0) {
-            g.save();
-            g.globalAlpha *= st.shadow;
-            g.translate(0, HAT.bt + HAT.curve * 0.7);
-            g.scale(1.2, 0.3);
-            const sh = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-            sh.addColorStop(0, "rgba(45, 18, 8, 0.45)"); sh.addColorStop(1, "rgba(45, 18, 8, 0)");
-            g.fillStyle = sh;
-            g.beginPath(); g.arc(0, 0, 1, 0, Math.PI * 2); g.fill();
-            g.restore();
-        }
-        g.translate(0, st.dy + HAT.bt);
-        g.scale(1 + st.sq * 0.5, 1 - st.sq);
-        g.translate(0, -HAT.bt);
-        const b = hatBody(hat, st.a);
-        const red = g.createLinearGradient(-1.2, 0, 1.4, 0);
-        red.addColorStop(0, "#f04a2c"); red.addColorStop(0.5, "#d9291a"); red.addColorStop(1, "#a9180d");
-        g.fillStyle = red; g.fill(b.path);
-        g.lineJoin = "round"; g.lineCap = "round";
-        g.lineWidth = 0.09; g.strokeStyle = "rgba(120, 16, 8, 0.45)"; g.stroke(b.crease);
-        g.lineWidth = 0.05; g.strokeStyle = "rgba(100, 14, 6, 0.6)"; g.stroke(b.path);
-        const fur = (y0, y1) => {
-            const gr = g.createLinearGradient(0, y0, 0, y1);
-            gr.addColorStop(0, "#fffdf7"); gr.addColorStop(0.55, "#f6efe2"); gr.addColorStop(1, "#d9ccb6");
-            return gr;
-        };
-        g.save();
-        g.translate(b.tip[0], b.tip[1]);
-        g.fillStyle = fur(-HAT.pom, HAT.pom); g.fill(hat.pom);
-        g.lineWidth = 0.04; g.strokeStyle = "rgba(110, 90, 70, 0.4)"; g.stroke(hat.pom);
-        g.restore();
-        g.fillStyle = fur(-HAT.bt, HAT.bt + HAT.curve); g.fill(hat.brim);
-        g.lineWidth = 0.04; g.strokeStyle = "rgba(110, 90, 70, 0.4)"; g.stroke(hat.brim);
-        g.restore();
-    }
-
-    // Cappelli sulla foto, in coordinate locali della stampa (mm); still: tutti già in testa, fermi.
-    function drawHats(g, p, t, still) {
-        if (!p.hats) return;
-        g.save();
-        g.clip(p.inner);
-        for (const hat of p.hats) {
-            const st = hatState(p, hat, t, still);
-            if (st) drawHat(g, hat, st);
-        }
-        g.restore();
-    }
-
     // Foto appesa all'albero, pre-disegnata.
     function buildSprite(p) {
         if (!p.thumb || !L) return;
@@ -945,8 +763,7 @@
         o.g.scale(m, m);
         o.g.translate(padX + p.tw / 2, padTop);
         drawPrintShape(o.g, p, p.thumb, { blur: 3.4 * m, oy: 1.8 * m, a: 0.34 });
-        drawHats(o.g, p, 0, true);
-        p.sprite ={ c: o.c, x: -(padX + p.tw / 2) * m, y: -padTop * m, w: w * m, h: h * m };
+        p.sprite = { c: o.c, x: -(padX + p.tw / 2) * m, y: -padTop * m, w: w * m, h: h * m };
     }
 
     // Foto in grande, pre-disegnata alla sua misura (con l'immagine migliore disponibile).
@@ -1077,14 +894,12 @@
     }
 
     // vAlpha: quanto si vede il fotogramma del video al posto della copertina (solo per il video).
-    // t: tempo della scena, per i cappelli che si muovono sulla foto in grande.
-    function drawSprite(g, p, scale, vAlpha, t) {
+    function drawSprite(g, p, scale, vAlpha) {
         g.save();
         if (scale > L.m * 2.2 && p.card) {
             const k = scale / p.card.S;
             g.scale(k, k);
             g.drawImage(p.card.c, p.card.x, p.card.y, p.card.w, p.card.h);
-            if (p.hats) { g.scale(p.card.S, p.card.S); drawHats(g, p, t, t === undefined); }
         } else if (p.sprite) {
             const k = scale / L.m;
             g.scale(k, k);
@@ -1092,7 +907,6 @@
         } else {
             g.scale(scale, scale);
             drawPrintShape(g, p, p.thumb, null);
-            drawHats(g, p, t, t === undefined);
         }
         g.restore();
         if (vAlpha > 0) {
@@ -1158,7 +972,7 @@
             g.globalAlpha = alpha;
             g.translate(x, y);
             g.rotate(ang);
-            drawSprite(g, p, sc, vAlpha, t);
+            drawSprite(g, p, sc, vAlpha);
             g.restore();
         }
     }
